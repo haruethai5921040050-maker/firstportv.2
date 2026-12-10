@@ -310,26 +310,21 @@
         <button class="pill-btn" onclick="filterAI('แผน Lv.2', this)">แผน Lv.2</button>
         <button class="pill-btn" onclick="filterAI('แผน Lv.3', this)">แผน Lv.3</button>
       </div>
-      <span id="aiStatusTag" style="font-size:0.75rem; color:var(--teal); font-family:'JetBrains Mono', 'Prompt';">AUTO COMPARATIVE AI</span>
-    </div>
-    <div class="asset-grid" id="aiRecGrid">
-      <div class="card" style="grid-column: 1 / -1; text-align:center; color:var(--text-sub); padding:32px;">
-        กำลังโหลดบทวิเคราะห์เปรียบเทียบอัตโนมัติ...
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="aiStatusTag" style="font-size:0.75rem; color:var(--teal); font-family:'JetBrains Mono', 'Prompt';">READY</span>
+        <button class="btn-ghost" onclick="runGeminiAnalysis(false)">อัปเดต AI</button>
       </div>
     </div>
+    <div class="asset-grid" id="aiRecGrid"></div>
   </div>
 
   <!-- ==================== หน้า 4: ข่าวรายวันแยกตามตัว ==================== -->
   <div id="page-news" class="page-view">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <div style="font-size:0.95rem; font-weight:600; color:var(--navy-text);">ข่าวสารรายวันแยกตามสินทรัพย์</div>
-      <span id="newsStatusTag" style="font-size:0.75rem; color:var(--teal); font-family:'JetBrains Mono', 'Prompt';">LIVE NEWS</span>
+      <span id="newsStatusTag" style="font-size:0.75rem; color:var(--teal); font-family:'JetBrains Mono', 'Prompt';">READY</span>
     </div>
-    <div class="news-grid" id="dailyNewsGrid">
-      <div class="card" style="grid-column: 1 / -1; text-align:center; color:var(--text-sub); padding:32px;">
-        กำลังโหลดข่าวสารล่าสุดอัตโนมัติ...
-      </div>
-    </div>
+    <div class="news-grid" id="dailyNewsGrid"></div>
   </div>
 </div>
 
@@ -522,6 +517,45 @@
 <div class="toast" id="toast">บันทึกเรียบร้อย</div>
 
 <script>
+  const DEFAULT_AI_RECS = [
+    {
+      ticker: 'SCBRM4',
+      recommendedPlan: 'แผน Lv.1',
+      score: 88,
+      compareWith: 'เทียบกับ SCBSFF และ SCBGOLDH ในแผน Lv.1 เน้นความมั่นคงและลดความผันผวนของพอร์ตหลัก',
+      pros: 'ความผันผวนต่ำ เหมาะเป็นฐานพักเงินและกระจายความเสี่ยง',
+      cons: 'อัตราผลตอบแทนระยะสั้นไม่หวือหวาเท่าหุ้นเติบโต',
+      planReason: 'เหมาะกับสัดส่วนตั้งต้นความเสี่ยงต่ำถึงปานกลางในแผน Lv.1'
+    },
+    {
+      ticker: 'NVDA',
+      recommendedPlan: 'แผน Lv.2',
+      score: 91,
+      compareWith: 'เทียบกับ SCBNDQ(A) และ SCBS&P500A ตัวนี้รับแรงเหวี่ยงสูงกว่า แต่มีโอกาสโตตามกลุ่ม AI และโครงสร้างพื้นฐาน',
+      pros: 'ผู้นำด้านชิป AI และดาต้าเซ็นเตอร์ ศักยภาพเติบโตสูง',
+      cons: 'ราคาผันผวนแรงเมื่อตลาดปรับฐานหรือดอกเบี้ยเปลี่ยน',
+      planReason: 'เหมาะกับพอร์ตเร่งการเติบโตในแผน Lv.2'
+    },
+    {
+      ticker: 'INDA',
+      recommendedPlan: 'แผน Lv.3',
+      score: 84,
+      compareWith: 'เทียบกับ SCBVIET(A) เป็นตลาดเกิดใหม่ที่ขับเคลื่อนด้วยเศรษฐกิจในประเทศเป็นหลัก',
+      pros: 'การเติบโตทางเศรษฐกิจและกำลังซื้อในประเทศสูงในระยะยาว',
+      cons: 'มีความผันผวนเชิงภูมิภาคและค่าเงิน',
+      planReason: 'เหมาะแยกไว้เป็นแผนเสริมความเสี่ยงสูงในแผน Lv.3'
+    }
+  ];
+
+  const DEFAULT_DAILY_NEWS = [
+    { ticker: 'SCBSFF', plan: 'แผน Lv.1', sentiment: 'ทรงตัว', headline: 'ตลาดตราสารหนี้ระยะสั้นเคลื่อนไหวในกรอบแคบ รอทิศทางดอกเบี้ย', impact: 'คงสภาพคล่องและรักษาเงินต้นของแผน Lv.1 ได้ดี' },
+    { ticker: 'SCBGOLDH', plan: 'แผน Lv.1', sentiment: 'บวก', headline: 'ราคาทองคำโลกได้รับแรงหนุนจากความต้องการสินทรัพย์ปลอดภัย', impact: 'ช่วยพยุงมูลค่าพอร์ตช่วงตลาดหุ้นแกว่งตัว' },
+    { ticker: 'K-WORLDX-A(A)', plan: 'แผน Lv.1', sentiment: 'บวก', headline: 'หุ้นโลกขนาดใหญ่ปรับตัวขึ้นตามผลประกอบการกลุ่มเทคโนโลยีและบริการ', impact: 'สร้างการเติบโตสมดุลให้พอร์ตหลัก' },
+    { ticker: 'SCBS&P500A', plan: 'แผน Lv.2', sentiment: 'บวก', headline: 'ดัชนี S&P 500 ประคองตัวเหนือแนวรับสำคัญ รับแรงซื้อหุ้นกลุ่มคุณภาพ', impact: 'เป็นแกนหลักผลตอบแทนระยะยาวของแผน Lv.2' },
+    { ticker: 'SCBNDQ(A)', plan: 'แผน Lv.2', sentiment: 'บวก', headline: 'หุ้นกลุ่มเทคโนโลยีและนวัตกรรมสหรัฐฯ ยังมีแรงส่งต่อเนื่อง', impact: 'เพิ่มโอกาสทำกำไรส่วนต่างให้แผน Lv.2' },
+    { ticker: 'SCBVIET(A)', plan: 'แผน Lv.2', sentiment: 'ทรงตัว', headline: 'ตลาดหุ้นเวียดนามแกว่งตัวสะสมกำลัง รอปัจจัยกระตุ้นการส่งออกและบริโภค', impact: 'เหมาะทยอยสะสมแบบระมัดระวังตามรอบ' }
+  ];
+
   function renderCoinIcon() {
     const c = document.getElementById('coinCanvas');
     const ctx = c.getContext('2d');
@@ -604,9 +638,11 @@
     selectedPlan: 'แผน Lv.1',
     ovMode: 'monthly',
     simYears: 5,
-    aiRecs: (cachedAiRaw && cachedAiRaw.recommendations) || [],
+    aiRecs: (cachedAiRaw && Array.isArray(cachedAiRaw.recommendations) && cachedAiRaw.recommendations.length > 0)
+      ? cachedAiRaw.recommendations : DEFAULT_AI_RECS,
     aiFilter: 'ALL',
-    dailyNews: (cachedAiRaw && cachedAiRaw.dailyNews) || [],
+    dailyNews: (cachedAiRaw && Array.isArray(cachedAiRaw.dailyNews) && cachedAiRaw.dailyNews.length > 0)
+      ? cachedAiRaw.dailyNews : DEFAULT_DAILY_NEWS,
     aiRunning: false
   };
 
@@ -618,8 +654,8 @@
     document.getElementById('cfgGasUrl').value = state.gasUrl;
     document.getElementById('cfgGeminiKey').value = state.geminiKey;
     renderAll();
-    if (state.aiRecs.length > 0) renderAIRecs();
-    if (state.dailyNews.length > 0) renderDailyNews();
+    renderAIRecs();
+    renderDailyNews();
 
     if (state.gasUrl) {
       syncAllData(false);
@@ -656,7 +692,7 @@
       }
       await syncAllData(true);
       if (state.geminiKey) {
-        runGeminiAnalysis(true);
+        runGeminiAnalysis(false);
       }
     }
   }
@@ -667,11 +703,8 @@
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    if ((pageId === 'ai' || pageId === 'news') && state.gasUrl && state.geminiKey) {
-      if (state.aiRecs.length > 0) renderAIRecs();
-      if (state.dailyNews.length > 0) renderDailyNews();
-      runGeminiAnalysis(true);
-    }
+    if (pageId === 'ai') renderAIRecs();
+    if (pageId === 'news') renderDailyNews();
   }
 
   async function syncAllData(manual) {
@@ -691,6 +724,13 @@
           state.geminiKey = data.savedGeminiKey;
           localStorage.setItem('fp_gemini_key', state.geminiKey);
           document.getElementById('cfgGeminiKey').value = state.geminiKey;
+        }
+        if (data.savedAiCache && Array.isArray(data.savedAiCache.recommendations) && data.savedAiCache.recommendations.length > 0) {
+          state.aiRecs = data.savedAiCache.recommendations;
+          state.dailyNews = data.savedAiCache.dailyNews || state.dailyNews;
+          localStorage.setItem('fp_ai_cache', JSON.stringify(data.savedAiCache));
+          renderAIRecs();
+          renderDailyNews();
         }
         if (!state.plans[state.selectedPlan]) {
           state.selectedPlan = Object.keys(state.plans)[0] || 'แผน Lv.1';
@@ -1188,27 +1228,32 @@
     state.aiRunning = true;
     const aiTag = document.getElementById('aiStatusTag');
     const newsTag = document.getElementById('newsStatusTag');
-    if (aiTag) aiTag.innerText = 'SYNCING AI...';
-    if (newsTag) newsTag.innerText = 'SYNCING NEWS...';
+    if (aiTag) aiTag.innerText = 'SYNCING...';
+    if (newsTag) newsTag.innerText = 'SYNCING...';
 
     try {
       const url = `${state.gasUrl}?action=getAI&apiKey=${encodeURIComponent(state.geminiKey)}`;
       const res = await fetch(url);
       const data = await res.json();
-      if (data.status === 'success') {
-        state.aiRecs = data.recommendations || [];
-        state.dailyNews = data.dailyNews || [];
+      if (data.status === 'success' && Array.isArray(data.recommendations) && data.recommendations.length > 0) {
+        state.aiRecs = data.recommendations;
+        if (Array.isArray(data.dailyNews) && data.dailyNews.length > 0) {
+          state.dailyNews = data.dailyNews;
+        }
         localStorage.setItem('fp_ai_cache', JSON.stringify(data));
         renderAIRecs();
         renderDailyNews();
         if (aiTag) aiTag.innerText = `LIVE // ${formatDisplayDateTime(data.cachedAt || '')}`;
         if (newsTag) newsTag.innerText = `LIVE // ${formatDisplayDateTime(data.cachedAt || '')}`;
-        if (!silent) showToast('อัปเดตบทวิเคราะห์และข่าวแล้ว');
+        if (!silent) showToast('อัปเดตบทวิเคราะห์และข่าวสดแล้ว');
       } else {
-        if (aiTag) aiTag.innerText = 'AI KEY ERROR';
+        if (aiTag) aiTag.innerText = 'AI DEFAULT / CHECK KEY';
+        if (newsTag) newsTag.innerText = 'DEFAULT NEWS';
+        if (!silent && data.message) showToast(data.message);
       }
     } catch (e) {
-      if (aiTag) aiTag.innerText = 'CACHED MODE';
+      if (aiTag) aiTag.innerText = 'OFFLINE / DEFAULT';
+      if (newsTag) newsTag.innerText = 'OFFLINE / DEFAULT';
     } finally {
       state.aiRunning = false;
     }
