@@ -17,6 +17,7 @@
       --bg-card: #090d16;
       --bg-elevated: #0f1624;
       --border: #162033;
+      --row-border: #0e1523;
       --navy-solid: #172554;
       --navy-hover: #1e3a8a;
       --navy-text: #476c9b;
@@ -26,6 +27,27 @@
       --profit-bg: rgba(46, 139, 103, 0.14);
       --loss: #a84448;
       --loss-bg: rgba(168, 68, 72, 0.14);
+      --nav-bg: rgba(9, 13, 22, 0.92);
+      --grid-line: #111827;
+    }
+
+    body.light-mode {
+      --bg-void: #fafafa;
+      --bg-card: #fffaf0;
+      --bg-elevated: #f3ede0;
+      --border: #e2d9c8;
+      --row-border: #ece4d5;
+      --navy-solid: #172554;
+      --navy-hover: #1e3a8a;
+      --navy-text: #1e3a8a;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      --profit: #1e7a56;
+      --profit-bg: rgba(30, 122, 86, 0.12);
+      --loss: #b91c1c;
+      --loss-bg: rgba(185, 28, 28, 0.12);
+      --nav-bg: rgba(255, 250, 240, 0.94);
+      --grid-line: #e5dec9;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -35,6 +57,7 @@
       font-family: 'Inter', 'Prompt', sans-serif;
       padding-bottom: 94px;
       min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
@@ -43,27 +66,33 @@
     header {
       display: flex; justify-content: space-between; align-items: center;
       padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 12px;
+      flex-wrap: wrap;
     }
     .brand-wrap { display: flex; align-items: center; gap: 12px; }
     .brand-coin { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #3a3122; background: #0c121e; flex-shrink: 0; }
-    .brand-title { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-title { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-main); }
     .brand-status { font-size: 0.72rem; color: var(--navy-text); font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 6px; }
     .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--profit); display: inline-block; animation: pulse 2s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
 
-    .header-actions { display: flex; gap: 8px; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-navy {
-      background: var(--navy-solid); color: #cbd5e1; border: 1px solid #22356f;
+      background: var(--navy-solid); color: #f8fafc; border: 1px solid #22356f;
       padding: 8px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 500;
       cursor: pointer; font-family: 'Prompt', sans-serif; transition: 0.15s;
     }
     .btn-navy:hover { background: var(--navy-hover); color: #fff; }
     .btn-ghost {
       background: var(--bg-card); color: var(--navy-text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer; font-family: 'Prompt', sans-serif;
+      padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; font-family: 'Prompt', sans-serif; transition: 0.15s;
     }
+    .btn-ghost:hover { border-color: var(--navy-text); }
 
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
 
@@ -72,10 +101,9 @@
     @media (min-width: 768px) { .kpi-val { font-size: 1.55rem; } }
     .kpi-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; margin-top: 4px; color: var(--navy-text); }
 
-    /* ตารางสรุปสินทรัพย์ทั้งหมดที่มีในระบบ (Holdings Table) */
     .holdings-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.8rem; }
     .holdings-table th { text-align: left; color: var(--text-sub); font-weight: 500; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    .holdings-table td { padding: 11px 8px; border-bottom: 1px solid #0e1523; font-family: 'JetBrains Mono', 'Prompt', sans-serif; }
+    .holdings-table td { padding: 11px 8px; border-bottom: 1px solid var(--row-border); font-family: 'JetBrains Mono', 'Prompt', sans-serif; }
     .holdings-table tr:last-child td { border-bottom: none; }
 
     .pill-bar {
@@ -86,7 +114,7 @@
       background: transparent; border: none; color: var(--text-sub);
       padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; font-family: 'Prompt', sans-serif;
     }
-    .pill-btn.active { background: var(--navy-solid); color: #e2e8f0; font-weight: 500; }
+    .pill-btn.active { background: var(--navy-solid); color: #f8fafc; font-weight: 500; }
 
     .sim-controls { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 14px; display: none; }
     .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: var(--navy-text); }
@@ -114,23 +142,24 @@
 
     .bottom-nav {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.92); backdrop-filter: blur(12px); border: 1px solid #1e2b45;
+      background: var(--nav-bg); backdrop-filter: blur(12px); border: 1px solid var(--border);
       padding: 6px; border-radius: 999px; display: flex; gap: 4px; z-index: 40; width: max-content; max-width: 94vw;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
     }
     .nav-item {
       background: transparent; border: none; color: var(--text-sub);
       padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
       cursor: pointer; font-family: 'Prompt', sans-serif; white-space: nowrap;
     }
-    .nav-item.active { background: var(--navy-solid); color: #f1f5f9; }
+    .nav-item.active { background: var(--navy-solid); color: #f8fafc; }
 
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(2, 4, 8, 0.82);
+      position: fixed; inset: 0; background: rgba(2, 4, 8, 0.72);
       display: none; justify-content: center; align-items: center; z-index: 50; padding: 16px;
     }
-    .modal { background: var(--bg-card); border: 1px solid #1e2d4a; border-radius: 20px; width: 100%; max-width: 440px; padding: 22px; }
+    .modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 440px; padding: 22px; }
     .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.78rem; color: var(--navy-text); margin-bottom: 6px; }
+    .form-group label { display: block; font-size: 0.78rem; color: var(--navy-text); margin-bottom: 6px; font-weight: 500; }
     .form-group input, .form-group select {
       width: 100%; background: var(--bg-void); border: 1px solid var(--border);
       color: var(--text-main); padding: 10px 12px; border-radius: 10px;
@@ -160,6 +189,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="btn-ghost" id="themeToggleBtn" onclick="toggleTheme()">โหมดสว่าง</button>
       <button class="btn-ghost" onclick="syncAllData(true)">ซิงก์ทันที</button>
       <button class="btn-navy" onclick="openModal('apiModal')">ตั้งค่า API</button>
     </div>
@@ -190,7 +220,6 @@
       </div>
     </div>
 
-    <!-- กราฟการเติบโต -->
     <div class="card" style="margin-bottom: 18px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div style="font-size:0.92rem; font-weight:600; color:var(--navy-text);">เปรียบเทียบการเติบโต แผน Lv.1 vs แผน Lv.2</div>
@@ -204,7 +233,7 @@
       <div style="height: 260px;"><canvas id="mainChart"></canvas></div>
       <div class="sim-controls" id="simBox">
         <div class="sim-header">
-          <span>ระยะเวลาถือครองจำลอง: <strong id="simYearText" style="color:#e2e8f0;">5 ปี</strong></span>
+          <span>ระยะเวลาถือครองจำลอง: <strong id="simYearText" style="color:var(--text-main);">5 ปี</strong></span>
           <div style="display:flex; gap:6px;">
             <button class="pill-btn" onclick="setSimYear(1)">1Y</button>
             <button class="pill-btn" onclick="setSimYear(3)">3Y</button>
@@ -216,7 +245,6 @@
       </div>
     </div>
 
-    <!-- ตารางสรุปสินทรัพย์ทั้งหมดที่มีอยู่ในระบบตอนนี้ -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <div style="font-size:0.92rem; font-weight:600; color:var(--navy-text);">รายการสินทรัพย์ทั้งหมดที่มีในพอร์ตปัจจุบัน</div>
@@ -439,6 +467,26 @@
     document.getElementById('appleTouchLink').href = dataUrl;
   }
 
+  // ระบบสลับโหมดมืด / โหมดสว่าง
+  function applySavedTheme() {
+    const saved = localStorage.getItem('fp_theme') || 'dark';
+    const btn = document.getElementById('themeToggleBtn');
+    if (saved === 'light') {
+      document.body.classList.add('light-mode');
+      if (btn) btn.innerText = 'โหมดมืด';
+    } else {
+      document.body.classList.remove('light-mode');
+      if (btn) btn.innerText = 'โหมดสว่าง';
+    }
+  }
+
+  function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-mode');
+    localStorage.setItem('fp_theme', isLight ? 'light' : 'dark');
+    document.getElementById('themeToggleBtn').innerText = isLight ? 'โหมดมืด' : 'โหมดสว่าง';
+    renderOverview();
+  }
+
   let state = {
     gasUrl: localStorage.getItem('fp_gas_url') || '',
     geminiKey: localStorage.getItem('fp_gemini_key') || '',
@@ -468,6 +516,7 @@
   let mainChart = null;
 
   window.onload = () => {
+    applySavedTheme();
     renderCoinIcon();
     document.getElementById('cfgGasUrl').value = state.gasUrl;
     document.getElementById('cfgGeminiKey').value = state.geminiKey;
@@ -476,7 +525,6 @@
 
     if (state.gasUrl) syncAllData(false);
 
-    // ตั้งเวลานับถอยหลังซิงก์ราคาอัตโนมัติทุกๆ 60 วินาที (1 นาที)
     setInterval(() => {
       state.secLeft--;
       if (state.secLeft <= 0) {
@@ -639,7 +687,6 @@
     renderChart(labels, lv1Series, lv2Series);
   }
 
-  // ตารางแสดงสินทรัพย์ทั้งหมดที่มีในระบบปัจจุบัน + ราคาเรียลไทม์ + กำไรขาดทุนรายตัว
   function renderHoldingsTable() {
     const tbody = document.getElementById('allHoldingsBody');
     tbody.innerHTML = '';
@@ -661,7 +708,7 @@
         tr.innerHTML = `
           <td><strong style="color:var(--navy-text);">${item.ticker}</strong></td>
           <td style="color:var(--text-sub); font-size:0.75rem;">${planName}</td>
-          <td>${curPrice > 0 ? '฿' + curPrice.toFixed(4) : '<span style="color:var(--text-sub);">รอตลาดเปิด</span>'}</td>
+          <td>${curPrice > 0 ? '฿' + curPrice.toFixed(4) : '<span style="color:var(--text-sub);">รอซิงก์</span>'}</td>
           <td>${avgCost > 0 ? '฿' + avgCost.toFixed(4) : '-'}</td>
           <td>${formatMoney(totalCost)}</td>
           <td><strong>${formatMoney(curVal)}</strong></td>
@@ -674,22 +721,26 @@
 
   function renderChart(labels, lv1Data, lv2Data) {
     if (mainChart) mainChart.destroy();
+    const isLight = document.body.classList.contains('light-mode');
+    const gridColor = isLight ? '#e5dec9' : '#111827';
+    const labelColor = isLight ? '#334155' : '#94a3b8';
+
     const ctx = document.getElementById('mainChart').getContext('2d');
     mainChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: labels,
         datasets: [
-          { label: 'แผน Lv.1', data: lv1Data, borderColor: '#476c9b', backgroundColor: 'rgba(71, 108, 155, 0.14)', fill: true, tension: 0.35, borderWidth: 2.5 },
+          { label: 'แผน Lv.1', data: lv1Data, borderColor: '#1e3a8a', backgroundColor: 'rgba(30, 58, 138, 0.14)', fill: true, tension: 0.35, borderWidth: 2.5 },
           { label: 'แผน Lv.2', data: lv2Data, borderColor: '#2e8b67', backgroundColor: 'rgba(46, 139, 103, 0.14)', fill: true, tension: 0.35, borderWidth: 2.5 }
         ]
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Prompt' } } } },
+        plugins: { legend: { labels: { color: labelColor, font: { family: 'Prompt' } } } },
         scales: {
-          x: { grid: { color: '#111827' }, ticks: { color: '#64748b' } },
-          y: { beginAtZero: true, grid: { color: '#111827' }, ticks: { color: '#64748b' } }
+          x: { grid: { color: gridColor }, ticks: { color: '#64748b' } },
+          y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: '#64748b' } }
         }
       }
     });
@@ -730,7 +781,7 @@
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.7rem; color:var(--text-sub);">ราคาล่าสุด</div>
-            <div class="metric-val">${nav > 0 ? '฿' + nav.toFixed(4) : 'กำลังดึงราคา'}</div>
+            <div class="metric-val">${nav > 0 ? '฿' + nav.toFixed(4) : 'รอซิงก์'}</div>
           </div>
         </div>
         <div class="asset-metrics">
@@ -892,11 +943,11 @@
         <div class="asset-top">
           <div>
             <div class="asset-ticker">${item.ticker}</div>
-            <div class="asset-rule">แนะนำลง: <strong style="color:#cbd5e1;">${item.targetPlan}</strong></div>
+            <div class="asset-rule">แนะนำลง: <strong style="color:var(--text-main);">${item.targetPlan}</strong></div>
           </div>
           <span class="badge badge-pos">${item.action} (${item.score}%)</span>
         </div>
-        <div style="font-size:0.8rem; color:#94a3b8; line-height:1.5;">${item.reason}</div>
+        <div style="font-size:0.8rem; color:var(--text-sub); line-height:1.5;">${item.reason}</div>
         <button class="btn-ghost" style="width:100%;" onclick="quickAdoptAI('${item.targetPlan}', '${item.ticker}', ${item.minInvest || 1}, '${item.reason.replace(/'/g, '')}')">+ เพิ่มเข้า ${item.targetPlan}</button>
       `;
       grid.appendChild(card);
@@ -931,7 +982,7 @@
           <span style="font-family:'JetBrains Mono'; font-weight:700; color:var(--navy-text);">${n.ticker} · <span style="font-size:0.72rem; color:var(--text-sub);">${n.plan}</span></span>
           <span class="badge ${badgeCls}">${n.sentiment}</span>
         </div>
-        <div style="font-size:0.86rem; font-weight:600; margin-bottom:6px; color:#e2e8f0;">${n.headline}</div>
+        <div style="font-size:0.86rem; font-weight:600; margin-bottom:6px; color:var(--text-main);">${n.headline}</div>
         <div style="font-size:0.78rem; color:var(--text-sub);">${n.impact}</div>
       `;
       grid.appendChild(card);
