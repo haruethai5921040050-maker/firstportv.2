@@ -314,7 +314,7 @@
     </div>
     <div class="asset-grid" id="aiRecGrid">
       <div class="card" style="grid-column: 1 / -1; text-align:center; color:var(--text-sub); padding:32px;">
-        กำลังเตรียมการวิเคราะห์เปรียบเทียบสินทรัพย์น่าซื้อกับตัวปัจจุบันในพอร์ต...
+        กำลังโหลดบทวิเคราะห์เปรียบเทียบอัตโนมัติ...
       </div>
     </div>
   </div>
@@ -327,7 +327,7 @@
     </div>
     <div class="news-grid" id="dailyNewsGrid">
       <div class="card" style="grid-column: 1 / -1; text-align:center; color:var(--text-sub); padding:32px;">
-        กำลังโหลดข่าวสารล่าสุดของสินทรัพย์ในพอร์ต...
+        กำลังโหลดข่าวสารล่าสุดอัตโนมัติ...
       </div>
     </div>
   </div>
@@ -579,6 +579,11 @@
     return s.length >= 16 ? s.substring(0, 16) : s;
   }
 
+  let cachedAiRaw = null;
+  try {
+    cachedAiRaw = JSON.parse(localStorage.getItem('fp_ai_cache') || 'null');
+  } catch (e) {}
+
   let state = {
     gasUrl: localStorage.getItem('fp_gas_url') || '',
     geminiKey: localStorage.getItem('fp_gemini_key') || '',
@@ -599,10 +604,10 @@
     selectedPlan: 'แผน Lv.1',
     ovMode: 'monthly',
     simYears: 5,
-    aiRecs: [],
+    aiRecs: (cachedAiRaw && cachedAiRaw.recommendations) || [],
     aiFilter: 'ALL',
-    dailyNews: [],
-    aiLoadedOnce: false
+    dailyNews: (cachedAiRaw && cachedAiRaw.dailyNews) || [],
+    aiRunning: false
   };
 
   let mainChart = null;
@@ -613,6 +618,8 @@
     document.getElementById('cfgGasUrl').value = state.gasUrl;
     document.getElementById('cfgGeminiKey').value = state.geminiKey;
     renderAll();
+    if (state.aiRecs.length > 0) renderAIRecs();
+    if (state.dailyNews.length > 0) renderDailyNews();
 
     if (state.gasUrl) {
       syncAllData(false);
@@ -648,8 +655,7 @@
         });
       }
       await syncAllData(true);
-      if (state.geminiKey && !state.aiLoadedOnce) {
-        state.aiLoadedOnce = true;
+      if (state.geminiKey) {
         runGeminiAnalysis(true);
       }
     }
@@ -661,8 +667,9 @@
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    if ((pageId === 'ai' || pageId === 'news') && !state.aiLoadedOnce && state.gasUrl && state.geminiKey) {
-      state.aiLoadedOnce = true;
+    if ((pageId === 'ai' || pageId === 'news') && state.gasUrl && state.geminiKey) {
+      if (state.aiRecs.length > 0) renderAIRecs();
+      if (state.dailyNews.length > 0) renderDailyNews();
       runGeminiAnalysis(true);
     }
   }
@@ -680,7 +687,7 @@
         if (data.plans && Object.keys(data.plans).length > 0) state.plans = data.plans;
         state.livePrices = data.livePrices || {};
         state.transactions = data.transactions || [];
-        if (data.savedGeminiKey && !state.geminiKey) {
+        if (data.savedGeminiKey) {
           state.geminiKey = data.savedGeminiKey;
           localStorage.setItem('fp_gemini_key', state.geminiKey);
           document.getElementById('cfgGeminiKey').value = state.geminiKey;
@@ -690,8 +697,7 @@
         }
         document.getElementById('connStatus').innerHTML = `<span class="live-dot"></span> LIVE // ${formatDisplayDateTime(data.lastSync)}`;
         renderAll();
-        if (state.geminiKey && !state.aiLoadedOnce) {
-          state.aiLoadedOnce = true;
+        if (state.geminiKey) {
           runGeminiAnalysis(true);
         }
         if (manual) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อย');
@@ -1178,11 +1184,12 @@
   }
 
   async function runGeminiAnalysis(silent) {
-    if (!state.gasUrl || !state.geminiKey) return;
+    if (!state.gasUrl || !state.geminiKey || state.aiRunning) return;
+    state.aiRunning = true;
     const aiTag = document.getElementById('aiStatusTag');
     const newsTag = document.getElementById('newsStatusTag');
-    if (aiTag) aiTag.innerText = 'ANALYZING...';
-    if (newsTag) newsTag.innerText = 'LOADING NEWS...';
+    if (aiTag) aiTag.innerText = 'SYNCING AI...';
+    if (newsTag) newsTag.innerText = 'SYNCING NEWS...';
 
     try {
       const url = `${state.gasUrl}?action=getAI&apiKey=${encodeURIComponent(state.geminiKey)}`;
@@ -1191,16 +1198,19 @@
       if (data.status === 'success') {
         state.aiRecs = data.recommendations || [];
         state.dailyNews = data.dailyNews || [];
+        localStorage.setItem('fp_ai_cache', JSON.stringify(data));
         renderAIRecs();
         renderDailyNews();
-        if (aiTag) aiTag.innerText = 'AUTO COMPARATIVE AI';
-        if (newsTag) newsTag.innerText = 'LIVE NEWS';
-        if (!silent) showToast('อัปเดตบทวิเคราะห์เปรียบเทียบแล้ว');
+        if (aiTag) aiTag.innerText = `LIVE // ${formatDisplayDateTime(data.cachedAt || '')}`;
+        if (newsTag) newsTag.innerText = `LIVE // ${formatDisplayDateTime(data.cachedAt || '')}`;
+        if (!silent) showToast('อัปเดตบทวิเคราะห์และข่าวแล้ว');
       } else {
         if (aiTag) aiTag.innerText = 'AI KEY ERROR';
       }
     } catch (e) {
-      if (aiTag) aiTag.innerText = 'SYNC ERROR';
+      if (aiTag) aiTag.innerText = 'CACHED MODE';
+    } finally {
+      state.aiRunning = false;
     }
   }
 
