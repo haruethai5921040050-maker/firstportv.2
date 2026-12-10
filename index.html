@@ -89,6 +89,12 @@
       cursor: pointer; font-family: 'Prompt', sans-serif; transition: 0.15s;
     }
     .btn-ghost:hover { background: var(--bg-elevated); }
+    .btn-sell {
+      background: var(--loss-bg); color: var(--loss); border: 1px solid rgba(185, 28, 28, 0.25);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; font-family: 'Prompt', sans-serif; transition: 0.15s;
+    }
+    .btn-sell:hover { filter: brightness(0.96); }
 
     .card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px;
@@ -132,9 +138,10 @@
     }
     .asset-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .asset-ticker { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1rem; color: var(--navy-text); }
-    .asset-rule { font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; }
+    .asset-rule { font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; font-family: 'JetBrains Mono', 'Prompt', sans-serif; }
     .asset-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.78rem; padding-top: 10px; border-top: 1px solid var(--border); }
     .metric-val { font-family: 'JetBrains Mono', 'Prompt', sans-serif; font-weight: 600; color: var(--text-main); }
+    .card-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 
     .compare-box {
       background: var(--bg-elevated); border-left: 3px solid var(--teal);
@@ -211,9 +218,9 @@
   <div id="page-overview" class="page-view active">
     <div class="kpi-grid">
       <div class="card">
-        <div class="kpi-label">เงินต้นลงทุนสะสม</div>
+        <div class="kpi-label">เงินต้นลงทุนคงเหลือ</div>
         <div class="kpi-val" id="ovCost">฿0.00</div>
-        <div class="kpi-sub" id="ovTxCount">0 รายการลงทุน</div>
+        <div class="kpi-sub" id="ovTxCount">0 รายการ</div>
       </div>
       <div class="card">
         <div class="kpi-label">มูลค่าพอร์ตปัจจุบัน</div>
@@ -228,7 +235,7 @@
       <div class="card">
         <div class="kpi-label">คาดการณ์ถือครอง (<span id="ovSimYearLabel">5 ปี</span>)</div>
         <div class="kpi-val" id="ovSimVal" style="color:var(--teal);">฿0.00</div>
-        <div class="kpi-sub" id="ovSimGain">รอการกรอกข้อมูล</div>
+        <div class="kpi-sub" id="ovSimGain">กำไรขายสะสม: ฿0.00</div>
       </div>
     </div>
 
@@ -260,7 +267,7 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <div style="font-size:0.92rem; font-weight:600; color:var(--navy-text);">รายการสินทรัพย์ทั้งหมดในพอร์ต</div>
-        <div style="font-size:0.72rem; color:var(--text-sub);">อัปเดตเมื่อกรอกซื้อล่าสุด</div>
+        <div style="font-size:0.72rem; color:var(--text-sub);">วันที่และเวลาอัปเดตล่าสุด</div>
       </div>
       <div style="overflow-x:auto;">
         <table class="holdings-table">
@@ -269,7 +276,7 @@
               <th>สินทรัพย์</th>
               <th>แผน</th>
               <th>ราคาล่าสุด</th>
-              <th>วันที่อัปเดต</th>
+              <th>วันที่และเวลา</th>
               <th>ต้นทุนเฉลี่ย</th>
               <th>ยอดเงินลงทุน</th>
               <th>มูลค่าปัจจุบัน</th>
@@ -336,26 +343,52 @@
 <!-- Modal: ตั้งค่า API -->
 <div class="modal-overlay" id="apiModal">
   <div class="modal">
-    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">เชื่อมต่อ Google Apps Script & Gemini AI</div>
+    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">ตั้งค่าการเชื่อมต่อ (จำค่าอัตโนมัติ)</div>
     <div class="form-group">
       <label>Google Apps Script Web App URL</label>
       <input type="url" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/.../exec">
     </div>
     <div class="form-group">
       <label>Gemini API Key</label>
-      <input type="password" id="cfgGeminiKey" placeholder="วาง Gemini API Key ของคุณ...">
+      <input type="password" id="cfgGeminiKey" placeholder="วาง Gemini API Key ครั้งเดียว ระบบจำไว้ตลอด...">
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
       <button class="btn-ghost" onclick="closeModal('apiModal')">ปิด</button>
-      <button class="btn-navy" onclick="saveApiConfig()">บันทึกการเชื่อมต่อ</button>
+      <button class="btn-navy" onclick="saveApiConfig()">บันทึกและจำถาวร</button>
     </div>
   </div>
 </div>
 
-<!-- Modal: บันทึกรายการซื้อ & อัปเดตราคาล่าสุดอัตโนมัติ -->
+<!-- Modal: อัปเดตราคาล่าสุดอย่างเดียว -->
+<div class="modal-overlay" id="priceModal">
+  <div class="modal">
+    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">อัปเดตราคาล่าสุด</div>
+    <form onsubmit="submitPriceOnly(event)">
+      <div class="form-group">
+        <label>แผน / สินทรัพย์</label>
+        <input type="text" id="updDisplayLabel" readonly>
+        <input type="hidden" id="updTicker">
+      </div>
+      <div class="form-group">
+        <label>ราคาล่าสุดต่อหน่วย / หุ้น (บาท)</label>
+        <input type="number" id="updLatestPrice" step="0.0001" placeholder="0.0000" required>
+      </div>
+      <div class="form-group">
+        <label>วันที่และเวลาที่อัปเดต</label>
+        <input type="datetime-local" id="updDateTime" required>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+        <button type="button" class="btn-ghost" onclick="closeModal('priceModal')">ยกเลิก</button>
+        <button type="submit" class="btn-navy">บันทึกอัปเดตราคา</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: บันทึกรายการซื้อ -->
 <div class="modal-overlay" id="investModal">
   <div class="modal">
-    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">บันทึกรายการซื้อ (อัปเดตราคาล่าสุดและวันที่อัตโนมัติ)</div>
+    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">บันทึกรายการซื้อ</div>
     <form onsubmit="submitInvest(event)">
       <div class="form-group">
         <label>แผน / สินทรัพย์</label>
@@ -364,16 +397,16 @@
         <input type="hidden" id="invTicker">
       </div>
       <div class="form-group">
-        <label>วันที่ทำรายการ / วันที่อัปเดตราคา</label>
-        <input type="date" id="invDate" required>
+        <label>วันที่และเวลาที่ทำรายการ</label>
+        <input type="datetime-local" id="invDateTime" required>
       </div>
       <div class="form-group">
         <label>ราคาล่าสุดต่อหน่วย / หุ้น (บาท)</label>
-        <input type="number" id="invLatestPrice" step="0.0001" placeholder="0.0000" oninput="autoCalcShares()" required>
+        <input type="number" id="invLatestPrice" step="0.0001" placeholder="0.0000" oninput="autoCalcBuyShares()" required>
       </div>
       <div class="form-group">
         <label>จำนวนเงินที่ซื้อ (บาท)</label>
-        <input type="number" id="invAmount" step="0.01" placeholder="0.00" oninput="autoCalcShares()" required>
+        <input type="number" id="invAmount" step="0.01" placeholder="0.00" oninput="autoCalcBuyShares()" required>
       </div>
       <div class="form-group">
         <label>จำนวนหน่วย / หุ้น</label>
@@ -381,7 +414,42 @@
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
         <button type="button" class="btn-ghost" onclick="closeModal('investModal')">ยกเลิก</button>
-        <button type="submit" class="btn-navy">บันทึกและอัปเดตราคา</button>
+        <button type="submit" class="btn-navy">ยืนยันการซื้อ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: บันทึกรายการขาย -->
+<div class="modal-overlay" id="sellModal">
+  <div class="modal">
+    <div style="font-weight:600; margin-bottom:14px; color:var(--loss);">บันทึกรายการขาย</div>
+    <form onsubmit="submitSell(event)">
+      <div class="form-group">
+        <label>แผน / สินทรัพย์ (หน่วยคงเหลือ: <span id="sellAvailSharesLabel">0.0000</span>)</label>
+        <input type="text" id="sellDisplayLabel" readonly>
+        <input type="hidden" id="sellPlan">
+        <input type="hidden" id="sellTicker">
+      </div>
+      <div class="form-group">
+        <label>วันที่และเวลาที่ขาย</label>
+        <input type="datetime-local" id="sellDateTime" required>
+      </div>
+      <div class="form-group">
+        <label>ราคาขายต่อหน่วย / หุ้น (บาท)</label>
+        <input type="number" id="sellPrice" step="0.0001" placeholder="0.0000" oninput="autoCalcSellAmount()" required>
+      </div>
+      <div class="form-group">
+        <label>จำนวนหน่วย / หุ้นที่ขาย</label>
+        <input type="number" id="sellShares" step="0.0001" placeholder="0.0000" oninput="autoCalcSellAmount()" required>
+      </div>
+      <div class="form-group">
+        <label>ยอดเงินที่ได้รับจากการขาย (บาท)</label>
+        <input type="number" id="sellAmount" step="0.01" placeholder="0.00" required>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
+        <button type="button" class="btn-ghost" onclick="closeModal('sellModal')">ยกเลิก</button>
+        <button type="submit" class="btn-sell">ยืนยันการขาย</button>
       </div>
     </form>
   </div>
@@ -499,6 +567,18 @@
     renderOverview();
   }
 
+  function getNowInputDateTime() {
+    const now = new Date();
+    const offsetMs = now.getTimezoneOffset() * 60000;
+    return new Date(now.getTime() - offsetMs).toISOString().slice(0, 16);
+  }
+
+  function formatDisplayDateTime(dtVal) {
+    if (!dtVal) return '-';
+    const s = String(dtVal).trim().replace('T', ' ');
+    return s.length >= 16 ? s.substring(0, 16) : s;
+  }
+
   let state = {
     gasUrl: localStorage.getItem('fp_gas_url') || '',
     geminiKey: localStorage.getItem('fp_gemini_key') || '',
@@ -532,15 +612,10 @@
     renderCoinIcon();
     document.getElementById('cfgGasUrl').value = state.gasUrl;
     document.getElementById('cfgGeminiKey').value = state.geminiKey;
-    document.getElementById('invDate').valueAsDate = new Date();
     renderAll();
 
     if (state.gasUrl) {
       syncAllData(false);
-      if (state.geminiKey && !state.aiLoadedOnce) {
-        state.aiLoadedOnce = true;
-        runGeminiAnalysis(true);
-      }
     }
   };
 
@@ -554,16 +629,26 @@
   function openModal(id) { document.getElementById(id).style.display = 'flex'; }
   function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-  function saveApiConfig() {
+  async function saveApiConfig() {
     state.gasUrl = document.getElementById('cfgGasUrl').value.trim();
-    state.geminiKey = document.getElementById('cfgGeminiKey').value.trim();
+    const inputKey = document.getElementById('cfgGeminiKey').value.trim();
+    if (inputKey) {
+      state.geminiKey = inputKey;
+      localStorage.setItem('fp_gemini_key', state.geminiKey);
+    }
     localStorage.setItem('fp_gas_url', state.gasUrl);
-    localStorage.setItem('fp_gemini_key', state.geminiKey);
     closeModal('apiModal');
-    showToast('บันทึกการตั้งค่าแล้ว');
+    showToast('บันทึกและจดจำการตั้งค่าแล้ว');
+
     if (state.gasUrl) {
-      syncAllData(true);
       if (state.geminiKey) {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'saveConfig', key: 'geminiKey', value: state.geminiKey })
+        });
+      }
+      await syncAllData(true);
+      if (state.geminiKey && !state.aiLoadedOnce) {
         state.aiLoadedOnce = true;
         runGeminiAnalysis(true);
       }
@@ -595,11 +680,20 @@
         if (data.plans && Object.keys(data.plans).length > 0) state.plans = data.plans;
         state.livePrices = data.livePrices || {};
         state.transactions = data.transactions || [];
+        if (data.savedGeminiKey && !state.geminiKey) {
+          state.geminiKey = data.savedGeminiKey;
+          localStorage.setItem('fp_gemini_key', state.geminiKey);
+          document.getElementById('cfgGeminiKey').value = state.geminiKey;
+        }
         if (!state.plans[state.selectedPlan]) {
           state.selectedPlan = Object.keys(state.plans)[0] || 'แผน Lv.1';
         }
-        document.getElementById('connStatus').innerHTML = `<span class="live-dot"></span> LIVE // ${data.lastSync}`;
+        document.getElementById('connStatus').innerHTML = `<span class="live-dot"></span> LIVE // ${formatDisplayDateTime(data.lastSync)}`;
         renderAll();
+        if (state.geminiKey && !state.aiLoadedOnce) {
+          state.aiLoadedOnce = true;
+          runGeminiAnalysis(true);
+        }
         if (manual) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อย');
       }
     } catch (e) {
@@ -618,8 +712,31 @@
     return {
       price: parseFloat(raw.price) || 0,
       changePct: parseFloat(raw.changePct) || 0,
-      updated: raw.updated || '-'
+      updated: formatDisplayDateTime(raw.updated)
     };
+  }
+
+  function getAssetPosition(planName, ticker) {
+    const txs = state.transactions.filter(t => t.plan === planName && t.ticker === ticker);
+    let shares = 0;
+    let costBasis = 0;
+    let realizedPnL = 0;
+
+    txs.forEach(t => {
+      if (t.type === 'SELL') {
+        const avgBefore = shares > 0 ? (costBasis / shares) : 0;
+        const soldSh = Math.min(t.shares || 0, shares);
+        shares = Math.max(0, shares - (t.shares || 0));
+        costBasis = Math.max(0, costBasis - (soldSh * avgBefore));
+        realizedPnL += (t.realizedPnL || 0);
+      } else {
+        shares += (t.shares || 0);
+        costBasis += (t.amount || 0);
+      }
+    });
+
+    const avgCost = shares > 0 ? (costBasis / shares) : 0;
+    return { shares, costBasis, avgCost, realizedPnL, txCount: txs.length };
   }
 
   function renderAll() {
@@ -647,24 +764,30 @@
   function renderOverview() {
     let totalCost = 0;
     let totalValue = 0;
+    let totalRealized = 0;
 
-    state.transactions.forEach(tx => {
-      totalCost += tx.totalInvested;
-      const pInfo = getPriceObj(tx.ticker);
-      totalValue += (pInfo.price > 0 && tx.shares > 0) ? (tx.shares * pInfo.price) : tx.totalInvested;
+    Object.keys(state.plans).forEach(planName => {
+      (state.plans[planName] || []).forEach(item => {
+        const pos = getAssetPosition(planName, item.ticker);
+        const pInfo = getPriceObj(item.ticker);
+        totalCost += pos.costBasis;
+        totalValue += (pInfo.price > 0 && pos.shares > 0) ? (pos.shares * pInfo.price) : pos.costBasis;
+        totalRealized += pos.realizedPnL;
+      });
     });
 
-    const pnl = totalValue - totalCost;
-    const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+    const unrealizedPnL = totalValue - totalCost;
+    const netPnL = unrealizedPnL + totalRealized;
+    const pnlPct = totalCost > 0 ? (unrealizedPnL / totalCost) * 100 : 0;
 
     document.getElementById('ovCost').innerText = formatMoney(totalCost);
-    document.getElementById('ovTxCount').innerText = `${state.transactions.length} รายการลงทุน`;
+    document.getElementById('ovTxCount').innerText = `${state.transactions.length} รายการ`;
     document.getElementById('ovValue').innerText = formatMoney(totalValue);
 
     const pnlEl = document.getElementById('ovPnL');
-    pnlEl.innerText = `${pnl >= 0 ? '+' : ''}${formatMoney(pnl)}`;
-    pnlEl.className = `kpi-val ${pnl > 0 ? 'profit' : (pnl < 0 ? 'loss' : '')}`;
-    document.getElementById('ovPnLPct').innerText = `${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
+    pnlEl.innerText = `${netPnL >= 0 ? '+' : ''}${formatMoney(netPnL)}`;
+    pnlEl.className = `kpi-val ${netPnL > 0 ? 'profit' : (netPnL < 0 ? 'loss' : '')}`;
+    document.getElementById('ovPnLPct').innerText = `${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
 
     const yrs = state.simYears;
     const labels = [], lv1Series = [], lv2Series = [];
@@ -676,27 +799,35 @@
         lv2Series.push(0);
       }
       document.getElementById('ovSimVal').innerText = formatMoney(0);
-      document.getElementById('ovSimGain').innerText = `จำลอง ${yrs} ปี (เริ่มต้น ฿0.00)`;
     } else {
       const grouped = {};
       state.transactions.forEach(tx => {
-        let key = tx.date;
-        if (state.ovMode === 'monthly') key = tx.date.substring(0, 7);
-        if (state.ovMode === 'yearly') key = tx.date.substring(0, 4);
+        const dt = formatDisplayDateTime(tx.dateTime);
+        let key = dt.substring(0, 10);
+        if (state.ovMode === 'monthly') key = dt.substring(0, 7);
+        if (state.ovMode === 'yearly') key = dt.substring(0, 4);
         if (!grouped[key]) grouped[key] = { lv1: 0, lv2: 0 };
-        if (tx.plan === 'แผน Lv.1') grouped[key].lv1 += tx.totalInvested;
-        else grouped[key].lv2 += tx.totalInvested;
+        const sign = tx.type === 'SELL' ? -1 : 1;
+        if (tx.plan === 'แผน Lv.1') grouped[key].lv1 += sign * (tx.amount || 0);
+        else grouped[key].lv2 += sign * (tx.amount || 0);
       });
       const keys = Object.keys(grouped).sort();
       if (keys.length === 0) {
         labels.push('เริ่มต้น'); lv1Series.push(0); lv2Series.push(0);
       } else {
-        keys.forEach(k => { labels.push(k); lv1Series.push(grouped[k].lv1); lv2Series.push(grouped[k].lv2); });
+        let run1 = 0, run2 = 0;
+        keys.forEach(k => {
+          run1 += grouped[k].lv1;
+          run2 += grouped[k].lv2;
+          labels.push(k);
+          lv1Series.push(run1);
+          lv2Series.push(run2);
+        });
       }
       document.getElementById('ovSimVal').innerText = formatMoney(totalValue);
-      document.getElementById('ovSimGain').innerText = `อ้างอิงมูลค่าปัจจุบัน`;
     }
 
+    document.getElementById('ovSimGain').innerText = `กำไรขายสะสม: ${formatMoney(totalRealized)}`;
     renderChart(labels, lv1Series, lv2Series);
   }
 
@@ -705,17 +836,13 @@
     tbody.innerHTML = '';
 
     Object.keys(state.plans).forEach(planName => {
-      state.plans[planName].forEach(item => {
-        const txs = state.transactions.filter(t => t.plan === planName && t.ticker === item.ticker);
-        const totalShares = txs.reduce((s, t) => s + t.shares, 0);
-        const totalCost = txs.reduce((s, t) => s + t.totalInvested, 0);
-        const avgCost = totalShares > 0 ? (totalCost / totalShares) : 0;
-
+      (state.plans[planName] || []).forEach(item => {
+        const pos = getAssetPosition(planName, item.ticker);
         const pInfo = getPriceObj(item.ticker);
         const curPrice = pInfo.price;
-        const curVal = (curPrice > 0 && totalShares > 0) ? (totalShares * curPrice) : totalCost;
-        const pnl = curVal - totalCost;
-        const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+        const curVal = (curPrice > 0 && pos.shares > 0) ? (pos.shares * curPrice) : pos.costBasis;
+        const pnl = curVal - pos.costBasis;
+        const pnlPct = pos.costBasis > 0 ? (pnl / pos.costBasis) * 100 : 0;
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -723,8 +850,8 @@
           <td style="color:var(--text-sub);">${planName}</td>
           <td>฿${curPrice.toFixed(4)}</td>
           <td style="color:var(--text-sub);">${pInfo.updated || '-'}</td>
-          <td>฿${avgCost.toFixed(4)}</td>
-          <td>${formatMoney(totalCost)}</td>
+          <td>฿${pos.avgCost.toFixed(4)}</td>
+          <td>${formatMoney(pos.costBasis)}</td>
           <td><strong>${formatMoney(curVal)}</strong></td>
           <td class="${pnl > 0 ? 'profit' : (pnl < 0 ? 'loss' : '')}">${formatMoney(pnl)} (${pnlPct.toFixed(2)}%)</td>
         `;
@@ -776,14 +903,12 @@
     const assets = state.plans[state.selectedPlan] || [];
 
     assets.forEach(item => {
-      const txs = state.transactions.filter(t => t.plan === state.selectedPlan && t.ticker === item.ticker);
-      const totalShares = txs.reduce((s, t) => s + t.shares, 0);
-      const totalCost = txs.reduce((s, t) => s + t.totalInvested, 0);
+      const pos = getAssetPosition(state.selectedPlan, item.ticker);
       const pInfo = getPriceObj(item.ticker);
       const nav = pInfo.price;
-      const curVal = (nav > 0 && totalShares > 0) ? totalShares * nav : totalCost;
-      const pnl = curVal - totalCost;
-      const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+      const curVal = (nav > 0 && pos.shares > 0) ? pos.shares * nav : pos.costBasis;
+      const pnl = curVal - pos.costBasis;
+      const pnlPct = pos.costBasis > 0 ? (pnl / pos.costBasis) * 100 : 0;
 
       const card = document.createElement('div');
       card.className = 'asset-card';
@@ -791,7 +916,7 @@
         <div class="asset-top">
           <div>
             <div class="asset-ticker">${item.ticker}</div>
-            <div class="asset-rule">อัปเดตล่าสุด: ${pInfo.updated || '-'}</div>
+            <div class="asset-rule">${pInfo.updated || '-'}</div>
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.7rem; color:var(--text-sub);">ราคาล่าสุด</div>
@@ -799,31 +924,73 @@
           </div>
         </div>
         <div class="asset-metrics">
-          <div><div style="color:var(--text-sub);">ยอดเงินลงทุน</div><div class="metric-val">${formatMoney(totalCost)}</div></div>
+          <div><div style="color:var(--text-sub);">ยอดเงินลงทุน</div><div class="metric-val">${formatMoney(pos.costBasis)}</div></div>
           <div><div style="color:var(--text-sub);">มูลค่าปัจจุบัน</div><div class="metric-val">${formatMoney(curVal)}</div></div>
-          <div><div style="color:var(--text-sub);">จำนวนหน่วย</div><div class="metric-val">${totalShares.toFixed(4)}</div></div>
+          <div><div style="color:var(--text-sub);">จำนวนหน่วย</div><div class="metric-val">${pos.shares.toFixed(4)}</div></div>
           <div><div style="color:var(--text-sub);">กำไร/ขาดทุน</div><div class="metric-val ${pnl > 0 ? 'profit' : (pnl < 0 ? 'loss' : '')}">${formatMoney(pnl)} (${pnlPct.toFixed(2)}%)</div></div>
         </div>
-        <button class="btn-navy" style="width:100%;" onclick="openInvestModal('${state.selectedPlan}', '${item.ticker}')">+ บันทึกรายการซื้อ</button>
+        <div class="card-btns">
+          <button class="btn-ghost" onclick="openPriceModal('${item.ticker}')">อัปเดตราคา</button>
+          <button class="btn-navy" onclick="openInvestModal('${state.selectedPlan}', '${item.ticker}')">+ ซื้อ</button>
+          <button class="btn-sell" onclick="openSellModal('${state.selectedPlan}', '${item.ticker}')">ขาย</button>
+        </div>
       `;
       grid.appendChild(card);
     });
   }
 
+  function openPriceModal(ticker) {
+    const pInfo = getPriceObj(ticker);
+    document.getElementById('updTicker').value = ticker;
+    document.getElementById('updDisplayLabel').value = ticker;
+    document.getElementById('updLatestPrice').value = pInfo.price > 0 ? pInfo.price : '';
+    document.getElementById('updDateTime').value = getNowInputDateTime();
+    openModal('priceModal');
+  }
+
+  async function submitPriceOnly(e) {
+    e.preventDefault();
+    const ticker = document.getElementById('updTicker').value;
+    const latestPrice = parseFloat(document.getElementById('updLatestPrice').value) || 0;
+    const dtStr = formatDisplayDateTime(document.getElementById('updDateTime').value);
+
+    if (latestPrice > 0) {
+      const prevObj = getPriceObj(ticker);
+      const oldP = prevObj.price > 0 ? prevObj.price : latestPrice;
+      state.livePrices[ticker] = {
+        price: latestPrice,
+        prevPrice: oldP,
+        changePct: oldP > 0 ? ((latestPrice - oldP) / oldP) * 100 : 0,
+        updated: dtStr
+      };
+    }
+
+    closeModal('priceModal');
+    renderAll();
+    showToast(`อัปเดตราคา ${ticker} เรียบร้อย`);
+
+    if (state.gasUrl) {
+      await fetch(state.gasUrl, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'updatePriceOnly', ticker, latestPrice, dateTime: dtStr })
+      });
+      syncAllData(false);
+    }
+  }
+
   function openInvestModal(plan, ticker) {
     const pInfo = getPriceObj(ticker);
-    const today = new Date().toISOString().split('T')[0];
     document.getElementById('invPlan').value = plan;
     document.getElementById('invTicker').value = ticker;
     document.getElementById('invDisplayLabel').value = `${plan} — ${ticker}`;
-    document.getElementById('invDate').value = today;
+    document.getElementById('invDateTime').value = getNowInputDateTime();
     document.getElementById('invLatestPrice').value = pInfo.price > 0 ? pInfo.price : '';
     document.getElementById('invAmount').value = '';
     document.getElementById('invShares').value = '';
     openModal('investModal');
   }
 
-  function autoCalcShares() {
+  function autoCalcBuyShares() {
     const price = parseFloat(document.getElementById('invLatestPrice').value) || 0;
     const amt = parseFloat(document.getElementById('invAmount').value) || 0;
     if (price > 0 && amt > 0) {
@@ -838,24 +1005,26 @@
     let shares = parseFloat(document.getElementById('invShares').value) || 0;
     if (shares <= 0 && amt > 0 && latestPrice > 0) shares = amt / latestPrice;
 
-    const dateStr = document.getElementById('invDate').value;
+    const dtStr = formatDisplayDateTime(document.getElementById('invDateTime').value);
     const payload = {
       action: 'addInvestment',
       plan: document.getElementById('invPlan').value,
       ticker: document.getElementById('invTicker').value,
-      date: dateStr,
+      dateTime: dtStr,
       latestPrice: latestPrice,
       totalInvested: amt,
       shares: shares
     };
 
     state.transactions.push({
-      date: dateStr,
+      dateTime: dtStr,
+      type: 'BUY',
       plan: payload.plan,
       ticker: payload.ticker,
       shares: shares,
-      costPerShare: latestPrice > 0 ? latestPrice : (shares > 0 ? amt / shares : 0),
-      totalInvested: amt
+      pricePerUnit: latestPrice > 0 ? latestPrice : (shares > 0 ? amt / shares : 0),
+      amount: amt,
+      realizedPnL: 0
     });
 
     if (latestPrice > 0) {
@@ -865,13 +1034,93 @@
         price: latestPrice,
         prevPrice: oldP,
         changePct: oldP > 0 ? ((latestPrice - oldP) / oldP) * 100 : 0,
-        updated: dateStr
+        updated: dtStr
       };
     }
 
     closeModal('investModal');
     renderAll();
-    showToast('บันทึกรายการและอัปเดตราคาล่าสุดแล้ว');
+    showToast('บันทึกรายการซื้อเรียบร้อย');
+
+    if (state.gasUrl) {
+      await fetch(state.gasUrl, { method: 'POST', body: JSON.stringify(payload) });
+      syncAllData(false);
+    }
+  }
+
+  function openSellModal(plan, ticker) {
+    const pos = getAssetPosition(plan, ticker);
+    const pInfo = getPriceObj(ticker);
+    document.getElementById('sellPlan').value = plan;
+    document.getElementById('sellTicker').value = ticker;
+    document.getElementById('sellDisplayLabel').value = `${plan} — ${ticker}`;
+    document.getElementById('sellAvailSharesLabel').innerText = pos.shares.toFixed(4);
+    document.getElementById('sellDateTime').value = getNowInputDateTime();
+    document.getElementById('sellPrice').value = pInfo.price > 0 ? pInfo.price : '';
+    document.getElementById('sellShares').value = '';
+    document.getElementById('sellAmount').value = '';
+    openModal('sellModal');
+  }
+
+  function autoCalcSellAmount() {
+    const price = parseFloat(document.getElementById('sellPrice').value) || 0;
+    const sh = parseFloat(document.getElementById('sellShares').value) || 0;
+    if (price > 0 && sh > 0) {
+      document.getElementById('sellAmount').value = (price * sh).toFixed(2);
+    }
+  }
+
+  async function submitSell(e) {
+    e.preventDefault();
+    const plan = document.getElementById('sellPlan').value;
+    const ticker = document.getElementById('sellTicker').value;
+    const sellPrice = parseFloat(document.getElementById('sellPrice').value) || 0;
+    let sellShares = parseFloat(document.getElementById('sellShares').value) || 0;
+    let sellAmount = parseFloat(document.getElementById('sellAmount').value) || 0;
+
+    if (sellShares <= 0 && sellAmount > 0 && sellPrice > 0) sellShares = sellAmount / sellPrice;
+    if (sellAmount <= 0 && sellShares > 0 && sellPrice > 0) sellAmount = sellShares * sellPrice;
+
+    const pos = getAssetPosition(plan, ticker);
+    const effectiveShares = Math.min(sellShares, pos.shares > 0 ? pos.shares : sellShares);
+    const realizedPnL = sellAmount - (effectiveShares * pos.avgCost);
+    const dtStr = formatDisplayDateTime(document.getElementById('sellDateTime').value);
+
+    const payload = {
+      action: 'sellInvestment',
+      plan: plan,
+      ticker: ticker,
+      dateTime: dtStr,
+      sellPrice: sellPrice,
+      sellShares: effectiveShares,
+      sellAmount: sellAmount
+    };
+
+    state.transactions.push({
+      dateTime: dtStr,
+      type: 'SELL',
+      plan: plan,
+      ticker: ticker,
+      shares: effectiveShares,
+      pricePerUnit: sellPrice,
+      amount: sellAmount,
+      realizedPnL: realizedPnL
+    });
+
+    if (sellPrice > 0) {
+      const prevObj = getPriceObj(ticker);
+      const oldP = prevObj.price > 0 ? prevObj.price : sellPrice;
+      state.livePrices[ticker] = {
+        price: sellPrice,
+        prevPrice: oldP,
+        changePct: oldP > 0 ? ((sellPrice - oldP) / oldP) * 100 : 0,
+        updated: dtStr
+      };
+    }
+
+    closeModal('sellModal');
+    renderAll();
+    showToast(`บันทึกการขาย ${ticker} เรียบร้อย`);
 
     if (state.gasUrl) {
       await fetch(state.gasUrl, { method: 'POST', body: JSON.stringify(payload) });
