@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>FIRSTPORT</title>
+  <title>FIRSTPORT // PRO</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="FIRSTPORT">
@@ -20,14 +20,12 @@
       --navy-solid: #172554;
       --navy-hover: #1e3a8a;
       --navy-text: #476c9b;
-      --navy-muted: #2c4c7c;
       --text-main: #e2e8f0;
       --text-sub: #64748b;
       --profit: #2e8b67;
-      --profit-bg: rgba(46, 139, 103, 0.12);
+      --profit-bg: rgba(46, 139, 103, 0.14);
       --loss: #a84448;
-      --loss-bg: rgba(168, 68, 72, 0.12);
-      --gold: #a6895b;
+      --loss-bg: rgba(168, 68, 72, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -35,66 +33,38 @@
       background-color: var(--bg-void);
       color: var(--text-main);
       font-family: 'Inter', 'Prompt', sans-serif;
-      padding-bottom: 92px;
+      padding-bottom: 94px;
       min-height: 100vh;
     }
 
     .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
     @media (min-width: 768px) { .container { padding: 24px 32px; } }
 
-    /* Header */
     header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
-      gap: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 12px;
     }
     .brand-wrap { display: flex; align-items: center; gap: 12px; }
     .brand-coin { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #3a3122; background: #0c121e; flex-shrink: 0; }
-    .brand-title { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; color: var(--text-main); }
-    .brand-status { font-size: 0.72rem; color: var(--navy-text); font-family: 'JetBrains Mono', monospace; }
+    .brand-title { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-status { font-size: 0.72rem; color: var(--navy-text); font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 6px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--profit); display: inline-block; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
 
     .header-actions { display: flex; gap: 8px; }
     .btn-navy {
-      background: var(--navy-solid);
-      color: #cbd5e1;
-      border: 1px solid #22356f;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      font-family: 'Prompt', sans-serif;
-      transition: 0.15s;
+      background: var(--navy-solid); color: #cbd5e1; border: 1px solid #22356f;
+      padding: 8px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; font-family: 'Prompt', sans-serif; transition: 0.15s;
     }
     .btn-navy:hover { background: var(--navy-hover); color: #fff; }
     .btn-ghost {
-      background: var(--bg-card);
-      color: var(--navy-text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      font-family: 'Prompt', sans-serif;
+      background: var(--bg-card); color: var(--navy-text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; font-size: 0.8rem; cursor: pointer; font-family: 'Prompt', sans-serif;
     }
 
-    /* Bento Cards */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-    }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
     @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
 
     .kpi-label { font-size: 0.75rem; color: var(--text-sub); margin-bottom: 6px; }
@@ -102,59 +72,32 @@
     @media (min-width: 768px) { .kpi-val { font-size: 1.55rem; } }
     .kpi-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; margin-top: 4px; color: var(--navy-text); }
 
-    /* Pills & Controls */
+    /* ตารางสรุปสินทรัพย์ทั้งหมดที่มีในระบบ (Holdings Table) */
+    .holdings-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.8rem; }
+    .holdings-table th { text-align: left; color: var(--text-sub); font-weight: 500; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .holdings-table td { padding: 11px 8px; border-bottom: 1px solid #0e1523; font-family: 'JetBrains Mono', 'Prompt', sans-serif; }
+    .holdings-table tr:last-child td { border-bottom: none; }
+
     .pill-bar {
-      display: inline-flex;
-      background: var(--bg-void);
-      border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 12px;
-      flex-wrap: wrap;
-      gap: 4px;
+      display: inline-flex; background: var(--bg-void); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; flex-wrap: wrap; gap: 4px;
     }
     .pill-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-sub);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      cursor: pointer;
-      font-family: 'Prompt', sans-serif;
-      transition: 0.15s;
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.78rem; cursor: pointer; font-family: 'Prompt', sans-serif;
     }
     .pill-btn.active { background: var(--navy-solid); color: #e2e8f0; font-weight: 500; }
 
-    /* Simulation Slider Box */
-    .sim-controls {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 14px;
-      display: none;
-    }
+    .sim-controls { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-top: 14px; display: none; }
     .sim-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.82rem; color: var(--navy-text); }
     input[type="range"] { width: 100%; accent-color: #25418c; cursor: pointer; }
 
-    /* Asset Cards Grid */
-    .asset-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 14px;
-    }
+    .asset-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
     @media (min-width: 768px) { .asset-grid { grid-template-columns: repeat(3, 1fr); } }
 
     .asset-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .asset-top { display: flex; justify-content: space-between; align-items: flex-start; }
     .asset-ticker { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1rem; color: var(--navy-text); }
@@ -162,54 +105,30 @@
     .asset-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.78rem; padding-top: 10px; border-top: 1px solid var(--border); }
     .metric-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--text-main); }
 
-    /* News & AI Cards */
     .news-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
     @media (min-width: 768px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
-    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; font-family: 'JetBrains Mono', 'Prompt', sans-serif; }
     .badge-pos { background: var(--profit-bg); color: var(--profit); }
     .badge-neg { background: var(--loss-bg); color: var(--loss); }
     .badge-neu { background: rgba(71, 108, 155, 0.15); color: var(--navy-text); }
 
-    /* Floating Bottom Nav */
     .bottom-nav {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(9, 13, 22, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid #1e2b45;
-      padding: 6px;
-      border-radius: 999px;
-      display: flex;
-      gap: 4px;
-      z-index: 40;
-      width: max-content;
-      max-width: 94vw;
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(9, 13, 22, 0.92); backdrop-filter: blur(12px); border: 1px solid #1e2b45;
+      padding: 6px; border-radius: 999px; display: flex; gap: 4px; z-index: 40; width: max-content; max-width: 94vw;
     }
     .nav-item {
-      background: transparent;
-      border: none;
-      color: var(--text-sub);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-      font-family: 'Prompt', sans-serif;
-      white-space: nowrap;
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; font-family: 'Prompt', sans-serif; white-space: nowrap;
     }
     .nav-item.active { background: var(--navy-solid); color: #f1f5f9; }
 
-    /* Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(2, 4, 8, 0.82);
       display: none; justify-content: center; align-items: center; z-index: 50; padding: 16px;
     }
-    .modal {
-      background: var(--bg-card); border: 1px solid #1e2d4a;
-      border-radius: 20px; width: 100%; max-width: 440px; padding: 22px;
-    }
+    .modal { background: var(--bg-card); border: 1px solid #1e2d4a; border-radius: 20px; width: 100%; max-width: 440px; padding: 22px; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.78rem; color: var(--navy-text); margin-bottom: 6px; }
     .form-group input, .form-group select {
@@ -237,11 +156,11 @@
       <canvas id="coinCanvas" width="76" height="76" class="brand-coin"></canvas>
       <div>
         <div class="brand-title">FIRSTPORT</div>
-        <div class="brand-status" id="connStatus">OFFLINE // READY TO SYNC</div>
+        <div class="brand-status" id="connStatus"><span class="live-dot"></span> READY // AUTO-SYNC 1M</div>
       </div>
     </div>
     <div class="header-actions">
-      <button class="btn-ghost" onclick="syncAllData()">รีเฟรช</button>
+      <button class="btn-ghost" onclick="syncAllData(true)">ซิงก์ทันที</button>
       <button class="btn-navy" onclick="openModal('apiModal')">ตั้งค่า API</button>
     </div>
   </header>
@@ -257,7 +176,7 @@
       <div class="card">
         <div class="kpi-label">มูลค่าพอร์ตปัจจุบัน</div>
         <div class="kpi-val" id="ovValue">฿0.00</div>
-        <div class="kpi-sub">อ้างอิงราคา NAV ล่าสุด</div>
+        <div class="kpi-sub">อัปเดตเรียลไทม์ทุก 1 นาที</div>
       </div>
       <div class="card">
         <div class="kpi-label">กำไร / ขาดทุนสุทธิ</div>
@@ -271,7 +190,8 @@
       </div>
     </div>
 
-    <div class="card">
+    <!-- กราฟการเติบโต -->
+    <div class="card" style="margin-bottom: 18px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <div style="font-size:0.92rem; font-weight:600; color:var(--navy-text);">เปรียบเทียบการเติบโต แผน Lv.1 vs แผน Lv.2</div>
         <div class="pill-bar" id="ovPeriodTabs">
@@ -281,12 +201,7 @@
           <button class="pill-btn" onclick="setOvMode('sim', this)">1 - 10 ปี</button>
         </div>
       </div>
-
-      <div style="height: 290px;">
-        <canvas id="mainChart"></canvas>
-      </div>
-
-      <!-- แถบเลื่อนจำลอง 1-10 ปี -->
+      <div style="height: 260px;"><canvas id="mainChart"></canvas></div>
       <div class="sim-controls" id="simBox">
         <div class="sim-header">
           <span>ระยะเวลาถือครองจำลอง: <strong id="simYearText" style="color:#e2e8f0;">5 ปี</strong></span>
@@ -300,6 +215,30 @@
         <input type="range" id="simSlider" min="1" max="10" value="5" oninput="setSimYear(this.value)">
       </div>
     </div>
+
+    <!-- ตารางสรุปสินทรัพย์ทั้งหมดที่มีอยู่ในระบบตอนนี้ -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="font-size:0.92rem; font-weight:600; color:var(--navy-text);">รายการสินทรัพย์ทั้งหมดที่มีในพอร์ตปัจจุบัน</div>
+        <div style="font-size:0.72rem; color:var(--text-sub);" id="countdownText">ซิงก์รอบถัดไปใน 60s</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="holdings-table">
+          <thead>
+            <tr>
+              <th>สินทรัพย์</th>
+              <th>แผน</th>
+              <th>ราคาล่าสุด</th>
+              <th>ต้นทุนเฉลี่ย</th>
+              <th>ยอดเงินลงทุน</th>
+              <th>มูลค่าปัจจุบัน</th>
+              <th>กำไร/ขาดทุน</th>
+            </tr>
+          </thead>
+          <tbody id="allHoldingsBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== หน้า 2: แผนลงทุน & จัดการรายตัว ==================== -->
@@ -307,11 +246,10 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
       <div class="pill-bar" id="planSelectorBar"></div>
       <div style="display:flex; gap:8px;">
-        <button class="btn-ghost" onclick="openAddAssetModal()">+ เพิ่มหุ้นในแผนนี้</button>
-        <button class="btn-navy" onclick="openModal('newPlanModal')">+ เพิ่มแผนการลงทุน</button>
+        <button class="btn-ghost" onclick="openAddAssetModal()">+ เพิ่มหุ้น/กองทุน</button>
+        <button class="btn-navy" onclick="openModal('newPlanModal')">+ เพิ่มแผนใหม่</button>
       </div>
     </div>
-
     <div class="asset-grid" id="planAssetsGrid"></div>
   </div>
 
@@ -326,7 +264,6 @@
       </div>
       <button class="btn-navy" id="btnRunAI" onclick="runGeminiAnalysis()">สแกนและวิเคราะห์ด้วย AI</button>
     </div>
-
     <div class="asset-grid" id="aiRecGrid">
       <div class="card" style="grid-column: 1 / -1; text-align:center; color:var(--text-sub); padding:32px;">
         กดปุ่ม <strong>"สแกนและวิเคราะห์ด้วย AI"</strong> ด้านบน เพื่อให้ Gemini ดึงข่าวตลาดโลกจริงวันนี้และคัดกรองตัวน่าซื้อแยกตามแผน Lv.1, Lv.2 และ Lv.3
@@ -348,7 +285,6 @@
   </div>
 </div>
 
-<!-- Floating Bottom Bar -->
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchPage('overview', this)">พอร์ตรวม</button>
   <button class="nav-item" onclick="switchPage('plans', this)">แผนลงทุน</button>
@@ -375,59 +311,68 @@
   </div>
 </div>
 
-<!-- Modal: เพิ่มเงินลงทุน -->
+<!-- Modal: กรอกแค่ยอดเงินลงทุนอย่างเดียว -->
 <div class="modal-overlay" id="investModal">
   <div class="modal">
-    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">เพิ่มยอดเงินลงทุน</div>
+    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">เพิ่มยอดเงินลงทุน (คำนวณหน่วยอัตโนมัติ)</div>
     <form onsubmit="submitInvest(event)">
       <div class="form-group">
-        <label>แผนการลงทุน</label>
-        <input type="text" id="invPlan" readonly>
-      </div>
-      <div class="form-group">
-        <label>กองทุน / หุ้น</label>
-        <input type="text" id="invTicker" readonly>
+        <label>แผน / สินทรัพย์</label>
+        <input type="text" id="invDisplayLabel" readonly>
+        <input type="hidden" id="invPlan">
+        <input type="hidden" id="invTicker">
       </div>
       <div class="form-group">
         <label>วันที่ลงทุน</label>
         <input type="date" id="invDate" required>
       </div>
       <div class="form-group">
-        <label>จำนวนเงินลงทุน (บาท)</label>
-        <input type="number" id="invAmount" step="0.01" oninput="autoCalcShares()" required>
+        <label>จำนวนเงินที่ซื้อ (บาท) *กรอกแค่ยอดเงินนี้</label>
+        <input type="number" id="invAmount" step="0.01" placeholder="เช่น 250" oninput="autoCalcShares()" required>
+      </div>
+      <div style="background:var(--bg-elevated); padding:10px 12px; border-radius:10px; font-size:0.78rem; margin-bottom:14px; display:flex; justify-content:space-between;">
+        <span style="color:var(--text-sub);">ราคาตลาดปัจจุบัน: <strong id="invCurPriceLabel" style="color:var(--text-main);">฿0.0000</strong></span>
+        <span style="color:var(--text-sub);">ได้หน่วยอัตโนมัติ: <strong id="invAutoSharesLabel" style="color:var(--profit);">0.0000</strong></span>
       </div>
       <div class="form-group">
-        <label>จำนวนหน่วยลงทุนที่ได้ (คำนวณอัตโนมัติจาก NAV หรือแก้ไขเองได้)</label>
+        <label>จำนวนหน่วยลงทุน (ระบบคำนวณให้แล้ว หรือแก้ไขเองได้)</label>
         <input type="number" id="invShares" step="0.0001" required>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
         <button type="button" class="btn-ghost" onclick="closeModal('investModal')">ยกเลิก</button>
-        <button type="submit" class="btn-navy" id="btnSaveInvest">บันทึกยอดเงิน</button>
+        <button type="submit" class="btn-navy">บันทึกยอดเงิน</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Modal: เพิ่มหุ้นในแผนเดิม -->
+<!-- Modal: เพิ่มหุ้น/กองทุนในแผนเดิม -->
 <div class="modal-overlay" id="addAssetModal">
   <div class="modal">
-    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">เพิ่มหุ้น / กองทุนเข้า <span id="targetPlanLabel"></span></div>
+    <div style="font-weight:600; margin-bottom:14px; color:var(--navy-text);">เพิ่มสินทรัพย์เข้า <span id="targetPlanLabel"></span></div>
     <form onsubmit="submitAddAsset(event)">
       <div class="form-group">
-        <label>ชื่อย่อกองทุน / หุ้น</label>
-        <input type="text" id="newAssetTicker" placeholder="เช่น SCBKEQTG หรือ AAPL" required style="text-transform:uppercase;">
+        <label>ประเภทสินทรัพย์ (เพื่อเลือกระบบดึงราคาอัตโนมัติ)</label>
+        <select id="newAssetType">
+          <option value="FUND">กองทุนรวมไทย (เช่น SCBS&P500A, K-WORLDX-A(A))</option>
+          <option value="STOCK">หุ้น US / หุ้นไทย / ETF (เช่น AAPL, NVDA, BKK:PTT)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ชื่อย่อ (Ticker)</label>
+        <input type="text" id="newAssetTicker" placeholder="เช่น NVDA หรือ SCBKEQTG" required style="text-transform:uppercase;">
       </div>
       <div class="form-group">
         <label>ขั้นต่ำในการซื้อ (บาท)</label>
         <input type="number" id="newAssetMin" value="1" required>
       </div>
       <div class="form-group">
-        <label>เงื่อนไข / หมายเหตุ</label>
-        <input type="text" id="newAssetNote" placeholder="เช่น ตัดอัตโนมัติทุกเดือน">
+        <label>หมายเหตุ / เงื่อนไข</label>
+        <input type="text" id="newAssetNote" placeholder="เช่น ซื้อสะสมรายเดือน">
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
         <button type="button" class="btn-ghost" onclick="closeModal('addAssetModal')">ยกเลิก</button>
-        <button type="submit" class="btn-navy">เพิ่มเข้าแผน</button>
+        <button type="submit" class="btn-navy">เพิ่มเข้าพอร์ตและดึงราคาทันที</button>
       </div>
     </form>
   </div>
@@ -443,12 +388,19 @@
         <input type="text" id="newPlanName" placeholder="เช่น แผน Lv.3" required>
       </div>
       <div class="form-group">
-        <label>กองทุน / หุ้นเริ่มต้นในแผน</label>
-        <input type="text" id="newPlanTicker" placeholder="เช่น SCBRM4" required style="text-transform:uppercase;">
+        <label>ประเภทสินทรัพย์เริ่มต้น</label>
+        <select id="newPlanAssetType">
+          <option value="FUND">กองทุนรวมไทย</option>
+          <option value="STOCK">หุ้น US / หุ้นไทย / ETF</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ชื่อย่อสินทรัพย์เริ่มต้น</label>
+        <input type="text" id="newPlanTicker" placeholder="เช่น AAPL หรือ SCBRM4" required style="text-transform:uppercase;">
       </div>
       <div class="form-group">
         <label>เงื่อนไขแผน</label>
-        <input type="text" id="newPlanNote" placeholder="เช่น ลงทุนระยะยาวลดหย่อนภาษี">
+        <input type="text" id="newPlanNote" placeholder="เช่น ลงทุนระยะยาว">
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
         <button type="button" class="btn-ghost" onclick="closeModal('newPlanModal')">ยกเลิก</button>
@@ -461,66 +413,45 @@
 <div class="toast" id="toast">บันทึกเรียบร้อย</div>
 
 <script>
-  // วาดไอคอนเหรียญประดับช่อมะกอกและกราฟขาขึ้น + ตั้งค่าเป็น Home Screen Icon
   function renderCoinIcon() {
     const c = document.getElementById('coinCanvas');
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#080c16';
     ctx.fillRect(0, 0, 76, 76);
 
-    ctx.beginPath();
-    ctx.arc(38, 38, 31, 0, Math.PI * 2);
-    ctx.fillStyle = '#111a2e';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = '#9c8256';
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(38, 38, 31, 0, Math.PI * 2);
+    ctx.fillStyle = '#111a2e'; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#9c8256'; ctx.stroke();
+
+    ctx.beginPath(); ctx.arc(38, 38, 25, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2; ctx.strokeStyle = '#6b5a3c'; ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(38, 38, 25, 0, Math.PI * 2);
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = '#6b5a3c';
-    ctx.stroke();
+    ctx.moveTo(22, 46); ctx.lineTo(33, 35); ctx.lineTo(40, 41); ctx.lineTo(53, 26);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = '#b89a67'; ctx.lineCap = 'round'; ctx.stroke();
 
-    // เส้นกราฟพุ่งขึ้นตรงกลางเหรียญ
     ctx.beginPath();
-    ctx.moveTo(22, 46);
-    ctx.lineTo(33, 35);
-    ctx.lineTo(40, 41);
-    ctx.lineTo(53, 26);
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#b89a67';
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    // หัวลูกศร
-    ctx.beginPath();
-    ctx.moveTo(54, 25);
-    ctx.lineTo(46, 26);
-    ctx.lineTo(53, 33);
-    ctx.closePath();
-    ctx.fillStyle = '#b89a67';
-    ctx.fill();
+    ctx.moveTo(54, 25); ctx.lineTo(46, 26); ctx.lineTo(53, 33); ctx.closePath();
+    ctx.fillStyle = '#b89a67'; ctx.fill();
 
     const dataUrl = c.toDataURL('image/png');
     document.getElementById('appIconLink').href = dataUrl;
     document.getElementById('appleTouchLink').href = dataUrl;
   }
 
-  // สถานะเริ่มต้นของระบบ (เงิน 0 บาท พร้อมโครงสร้าง 2 แผนจริง)
   let state = {
     gasUrl: localStorage.getItem('fp_gas_url') || '',
     geminiKey: localStorage.getItem('fp_gemini_key') || '',
     plans: {
       'แผน Lv.1': [
-        { ticker: 'SCBSFF', minInvest: 1, ruleNote: 'ขั้นต่ำ 1 บาท' },
-        { ticker: 'SCBGOLDH', minInvest: 1, ruleNote: 'ขั้นต่ำ 1 บาท' },
-        { ticker: 'K-WORLDX-A(A)', minInvest: 500, ruleNote: 'ขั้นต่ำ 500 บาท (รอบสลับ 3 เดือน)' }
+        { ticker: 'SCBSFF', assetType: 'FUND', minInvest: 1, ruleNote: 'ขั้นต่ำ 1 บาท' },
+        { ticker: 'SCBGOLDH', assetType: 'FUND', minInvest: 1, ruleNote: 'ขั้นต่ำ 1 บาท' },
+        { ticker: 'K-WORLDX-A(A)', assetType: 'FUND', minInvest: 500, ruleNote: 'ขั้นต่ำ 500 บาท (รอบ 3 เดือน)' }
       ],
       'แผน Lv.2': [
-        { ticker: 'SCBS&P500A', minInvest: 1, ruleNote: 'DCA 250 บ./เดือน (ขั้นต่ำ 1 บาท)' },
-        { ticker: 'SCBNDQ(A)', minInvest: 1, ruleNote: 'DCA 150 บ./เดือน (ขั้นต่ำ 1 บาท)' },
-        { ticker: 'SCBVIET(A)', minInvest: 1, ruleNote: 'DCA 100 บ./เดือน (ขั้นต่ำ 1 บาท)' }
+        { ticker: 'SCBS&P500A', assetType: 'FUND', minInvest: 1, ruleNote: 'DCA 250 บ./เดือน' },
+        { ticker: 'SCBNDQ(A)', assetType: 'FUND', minInvest: 1, ruleNote: 'DCA 150 บ./เดือน' },
+        { ticker: 'SCBVIET(A)', assetType: 'FUND', minInvest: 1, ruleNote: 'DCA 100 บ./เดือน' }
       ]
     },
     livePrices: {},
@@ -530,7 +461,8 @@
     simYears: 5,
     aiRecs: [],
     aiFilter: 'ALL',
-    dailyNews: []
+    dailyNews: [],
+    secLeft: 60
   };
 
   let mainChart = null;
@@ -541,7 +473,19 @@
     document.getElementById('cfgGeminiKey').value = state.geminiKey;
     document.getElementById('invDate').valueAsDate = new Date();
     renderAll();
-    if (state.gasUrl) syncAllData();
+
+    if (state.gasUrl) syncAllData(false);
+
+    // ตั้งเวลานับถอยหลังซิงก์ราคาอัตโนมัติทุกๆ 60 วินาที (1 นาที)
+    setInterval(() => {
+      state.secLeft--;
+      if (state.secLeft <= 0) {
+        state.secLeft = 60;
+        if (state.gasUrl) syncAllData(false);
+      }
+      const el = document.getElementById('countdownText');
+      if (el) el.innerText = `ซิงก์รอบถัดไปใน ${state.secLeft}s`;
+    }, 1000);
   };
 
   function showToast(msg) {
@@ -560,8 +504,8 @@
     localStorage.setItem('fp_gas_url', state.gasUrl);
     localStorage.setItem('fp_gemini_key', state.geminiKey);
     closeModal('apiModal');
-    showToast('บันทึกการตั้งค่า API แล้ว');
-    if (state.gasUrl) syncAllData();
+    showToast('บันทึกการตั้งค่าแล้ว');
+    if (state.gasUrl) syncAllData(true);
   }
 
   function switchPage(pageId, btn) {
@@ -571,13 +515,12 @@
     btn.classList.add('active');
   }
 
-  // เชื่อมต่อ Apps Script ดึงข้อมูลจริงและ NAV ล่าสุด
-  async function syncAllData() {
+  async function syncAllData(manual) {
     if (!state.gasUrl) {
-      openModal('apiModal');
+      if (manual) openModal('apiModal');
       return;
     }
-    document.getElementById('connStatus').innerText = 'SYNCING WITH GOOGLE SHEETS...';
+    document.getElementById('connStatus').innerHTML = `<span class="live-dot"></span> SYNCING REAL-TIME...`;
     try {
       const res = await fetch(`${state.gasUrl}?action=getData`);
       const data = await res.json();
@@ -588,12 +531,13 @@
         if (!state.plans[state.selectedPlan]) {
           state.selectedPlan = Object.keys(state.plans)[0] || 'แผน Lv.1';
         }
-        document.getElementById('connStatus').innerText = `LIVE // SYNCED ${data.lastSync}`;
+        document.getElementById('connStatus').innerHTML = `<span class="live-dot"></span> LIVE // ${data.lastSync}`;
+        state.secLeft = 60;
         renderAll();
+        if (manual) showToast('อัปเดตราคาล่าสุดเรียบร้อย');
       }
     } catch (e) {
       document.getElementById('connStatus').innerText = 'SYNC ERROR // CHECK URL';
-      showToast('ไม่สามารถเชื่อมต่อ Apps Script ได้');
     }
   }
 
@@ -601,8 +545,16 @@
     return '฿' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  function getPriceObj(ticker) {
+    const raw = state.livePrices[ticker];
+    if (!raw) return { price: 0, changePct: 0 };
+    if (typeof raw === 'number') return { price: raw, changePct: 0 };
+    return raw;
+  }
+
   function renderAll() {
     renderOverview();
+    renderHoldingsTable();
     renderPlanPage();
   }
 
@@ -628,8 +580,8 @@
 
     state.transactions.forEach(tx => {
       totalCost += tx.totalInvested;
-      const nav = state.livePrices[tx.ticker] || 0;
-      totalValue += (nav > 0) ? (tx.shares * nav) : tx.totalInvested;
+      const pInfo = getPriceObj(tx.ticker);
+      totalValue += (pInfo.price > 0 && tx.shares > 0) ? (tx.shares * pInfo.price) : tx.totalInvested;
     });
 
     const pnl = totalValue - totalCost;
@@ -644,18 +596,14 @@
     pnlEl.className = `kpi-val ${pnl >= 0 ? 'profit' : 'loss'}`;
     document.getElementById('ovPnLPct').innerText = `${pnl >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%`;
 
-    // คำนวณตัวเลขคาดการณ์ 1-10 ปี (Lv.2 500 บ./เดือน @9% + Lv.1 เฉลี่ย 167 บ./เดือน @4.5%)
     const yrs = state.simYears;
     let simLv1 = 0, simLv2 = 0;
-    const labels = [];
-    const lv1Series = [];
-    const lv2Series = [];
+    const labels = [], lv1Series = [], lv2Series = [];
 
     if (state.ovMode === 'sim') {
       for (let y = 1; y <= yrs; y++) {
         for (let m = 1; m <= 12; m++) {
-          const addLv1 = (m % 3 === 0) ? 500 : 0; // K-WORLDX-A(A) รอบ 3 เดือน 500 บ.
-          simLv1 = (simLv1 + addLv1) * (1 + 0.055 / 12);
+          simLv1 = (simLv1 + (m % 3 === 0 ? 500 : 0)) * (1 + 0.055 / 12);
           simLv2 = (simLv2 + 500) * (1 + 0.095 / 12);
         }
         labels.push(`ปีที่ ${y}`);
@@ -663,10 +611,8 @@
         lv2Series.push(Math.round(simLv2));
       }
       document.getElementById('ovSimVal').innerText = formatMoney(simLv1 + simLv2);
-      const simPrincipal = (yrs * 4 * 500) + (yrs * 12 * 500);
-      document.getElementById('ovSimGain').innerText = `เงินต้นรวม ${formatMoney(simPrincipal)}`;
+      document.getElementById('ovSimGain').innerText = `เงินต้นรวม ${formatMoney((yrs * 4 * 500) + (yrs * 12 * 500))}`;
     } else {
-      // โหมดข้อมูลจริง รายวัน / รายเดือน / รายปี
       const grouped = {};
       state.transactions.forEach(tx => {
         let key = tx.date;
@@ -678,17 +624,10 @@
       });
       const keys = Object.keys(grouped).sort();
       if (keys.length === 0) {
-        labels.push('เริ่มต้น');
-        lv1Series.push(0);
-        lv2Series.push(0);
+        labels.push('เริ่มต้น'); lv1Series.push(0); lv2Series.push(0);
       } else {
-        keys.forEach(k => {
-          labels.push(k);
-          lv1Series.push(grouped[k].lv1);
-          lv2Series.push(grouped[k].lv2);
-        });
+        keys.forEach(k => { labels.push(k); lv1Series.push(grouped[k].lv1); lv2Series.push(grouped[k].lv2); });
       }
-      // อัปเดตการ์ดคาดการณ์ตามปีที่ตั้งไว้
       let tmp1 = 0, tmp2 = 0;
       for (let m = 1; m <= yrs * 12; m++) {
         tmp1 = (tmp1 + (m % 3 === 0 ? 500 : 0)) * (1 + 0.055 / 12);
@@ -700,6 +639,39 @@
     renderChart(labels, lv1Series, lv2Series);
   }
 
+  // ตารางแสดงสินทรัพย์ทั้งหมดที่มีในระบบปัจจุบัน + ราคาเรียลไทม์ + กำไรขาดทุนรายตัว
+  function renderHoldingsTable() {
+    const tbody = document.getElementById('allHoldingsBody');
+    tbody.innerHTML = '';
+
+    Object.keys(state.plans).forEach(planName => {
+      state.plans[planName].forEach(item => {
+        const txs = state.transactions.filter(t => t.plan === planName && t.ticker === item.ticker);
+        const totalShares = txs.reduce((s, t) => s + t.shares, 0);
+        const totalCost = txs.reduce((s, t) => s + t.totalInvested, 0);
+        const avgCost = totalShares > 0 ? (totalCost / totalShares) : 0;
+
+        const pInfo = getPriceObj(item.ticker);
+        const curPrice = pInfo.price;
+        const curVal = (curPrice > 0 && totalShares > 0) ? (totalShares * curPrice) : totalCost;
+        const pnl = curVal - totalCost;
+        const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong style="color:var(--navy-text);">${item.ticker}</strong></td>
+          <td style="color:var(--text-sub); font-size:0.75rem;">${planName}</td>
+          <td>${curPrice > 0 ? '฿' + curPrice.toFixed(4) : '<span style="color:var(--text-sub);">รอตลาดเปิด</span>'}</td>
+          <td>${avgCost > 0 ? '฿' + avgCost.toFixed(4) : '-'}</td>
+          <td>${formatMoney(totalCost)}</td>
+          <td><strong>${formatMoney(curVal)}</strong></td>
+          <td class="${pnl >= 0 ? 'profit' : 'loss'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnlPct.toFixed(2)}%)</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+  }
+
   function renderChart(labels, lv1Data, lv2Data) {
     if (mainChart) mainChart.destroy();
     const ctx = document.getElementById('mainChart').getContext('2d');
@@ -708,32 +680,13 @@
       data: {
         labels: labels,
         datasets: [
-          {
-            label: 'แผน Lv.1',
-            data: lv1Data,
-            borderColor: '#476c9b',
-            backgroundColor: 'rgba(71, 108, 155, 0.14)',
-            fill: true,
-            tension: 0.35,
-            borderWidth: 2.5
-          },
-          {
-            label: 'แผน Lv.2',
-            data: lv2Data,
-            borderColor: '#2e8b67',
-            backgroundColor: 'rgba(46, 139, 103, 0.14)',
-            fill: true,
-            tension: 0.35,
-            borderWidth: 2.5
-          }
+          { label: 'แผน Lv.1', data: lv1Data, borderColor: '#476c9b', backgroundColor: 'rgba(71, 108, 155, 0.14)', fill: true, tension: 0.35, borderWidth: 2.5 },
+          { label: 'แผน Lv.2', data: lv2Data, borderColor: '#2e8b67', backgroundColor: 'rgba(46, 139, 103, 0.14)', fill: true, tension: 0.35, borderWidth: 2.5 }
         ]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color: '#94a3b8', font: { family: 'Prompt' } } }
-        },
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Prompt' } } } },
         scales: {
           x: { grid: { color: '#111827' }, ticks: { color: '#64748b' } },
           y: { beginAtZero: true, grid: { color: '#111827' }, ticks: { color: '#64748b' } }
@@ -742,7 +695,6 @@
     });
   }
 
-  // หน้าจัดการแผนการลงทุนและเพิ่มยอดรายตัว
   function renderPlanPage() {
     const bar = document.getElementById('planSelectorBar');
     bar.innerHTML = '';
@@ -762,8 +714,9 @@
       const txs = state.transactions.filter(t => t.plan === state.selectedPlan && t.ticker === item.ticker);
       const totalShares = txs.reduce((s, t) => s + t.shares, 0);
       const totalCost = txs.reduce((s, t) => s + t.totalInvested, 0);
-      const nav = state.livePrices[item.ticker] || 0;
-      const curVal = nav > 0 ? totalShares * nav : totalCost;
+      const pInfo = getPriceObj(item.ticker);
+      const nav = pInfo.price;
+      const curVal = (nav > 0 && totalShares > 0) ? totalShares * nav : totalCost;
       const pnl = curVal - totalCost;
       const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
 
@@ -776,37 +729,29 @@
             <div class="asset-rule">${item.ruleNote}</div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:0.7rem; color:var(--text-sub);">NAV ล่าสุด</div>
-            <div class="metric-val">${nav > 0 ? '฿' + nav.toFixed(4) : 'รอซิงก์'}</div>
+            <div style="font-size:0.7rem; color:var(--text-sub);">ราคาล่าสุด</div>
+            <div class="metric-val">${nav > 0 ? '฿' + nav.toFixed(4) : 'กำลังดึงราคา'}</div>
           </div>
         </div>
         <div class="asset-metrics">
-          <div>
-            <div style="color:var(--text-sub);">เงินต้นสะสม</div>
-            <div class="metric-val">${formatMoney(totalCost)}</div>
-          </div>
-          <div>
-            <div style="color:var(--text-sub);">มูลค่าปัจจุบัน</div>
-            <div class="metric-val">${formatMoney(curVal)}</div>
-          </div>
-          <div>
-            <div style="color:var(--text-sub);">จำนวนหน่วย</div>
-            <div class="metric-val">${totalShares.toFixed(4)}</div>
-          </div>
-          <div>
-            <div style="color:var(--text-sub);">กำไร/ขาดทุน</div>
-            <div class="metric-val ${pnl >= 0 ? 'profit' : 'loss'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnlPct.toFixed(2)}%)</div>
-          </div>
+          <div><div style="color:var(--text-sub);">ยอดเงินลงทุน</div><div class="metric-val">${formatMoney(totalCost)}</div></div>
+          <div><div style="color:var(--text-sub);">มูลค่าปัจจุบัน</div><div class="metric-val">${formatMoney(curVal)}</div></div>
+          <div><div style="color:var(--text-sub);">จำนวนหน่วย</div><div class="metric-val">${totalShares.toFixed(4)}</div></div>
+          <div><div style="color:var(--text-sub);">กำไร/ขาดทุน</div><div class="metric-val ${pnl >= 0 ? 'profit' : 'loss'}">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pnlPct.toFixed(2)}%)</div></div>
         </div>
-        <button class="btn-navy" style="width:100%;" onclick="openInvestModal('${state.selectedPlan}', '${item.ticker}')">+ เพิ่มเงินลงทุน</button>
+        <button class="btn-navy" style="width:100%;" onclick="openInvestModal('${state.selectedPlan}', '${item.ticker}')">+ กรอกยอดเงินซื้อ</button>
       `;
       grid.appendChild(card);
     });
   }
 
   function openInvestModal(plan, ticker) {
+    const pInfo = getPriceObj(ticker);
     document.getElementById('invPlan').value = plan;
     document.getElementById('invTicker').value = ticker;
+    document.getElementById('invDisplayLabel').value = `${plan} — ${ticker}`;
+    document.getElementById('invCurPriceLabel').innerText = pInfo.price > 0 ? `฿${pInfo.price.toFixed(4)}` : 'ยังไม่มีราคา';
+    document.getElementById('invAutoSharesLabel').innerText = '0.0000';
     document.getElementById('invAmount').value = '';
     document.getElementById('invShares').value = '';
     openModal('investModal');
@@ -815,31 +760,38 @@
   function autoCalcShares() {
     const ticker = document.getElementById('invTicker').value;
     const amt = parseFloat(document.getElementById('invAmount').value) || 0;
-    const nav = state.livePrices[ticker] || 0;
-    if (nav > 0 && amt > 0) {
-      document.getElementById('invShares').value = (amt / nav).toFixed(4);
+    const pInfo = getPriceObj(ticker);
+    if (pInfo.price > 0 && amt > 0) {
+      const shares = (amt / pInfo.price).toFixed(4);
+      document.getElementById('invShares').value = shares;
+      document.getElementById('invAutoSharesLabel').innerText = shares;
+    } else {
+      document.getElementById('invShares').value = 0;
+      document.getElementById('invAutoSharesLabel').innerText = '0.0000';
     }
   }
 
   async function submitInvest(e) {
     e.preventDefault();
+    const amt = parseFloat(document.getElementById('invAmount').value);
+    const shares = parseFloat(document.getElementById('invShares').value) || 0;
     const payload = {
       action: 'addInvestment',
       plan: document.getElementById('invPlan').value,
       ticker: document.getElementById('invTicker').value,
       date: document.getElementById('invDate').value,
-      totalInvested: parseFloat(document.getElementById('invAmount').value),
-      shares: parseFloat(document.getElementById('invShares').value)
+      totalInvested: amt,
+      shares: shares
     };
 
-    state.transactions.push({ ...payload, costPerShare: payload.totalInvested / payload.shares });
+    state.transactions.push({ ...payload, costPerShare: shares > 0 ? amt / shares : 0 });
     closeModal('investModal');
     renderAll();
     showToast('บันทึกยอดเงินลงทุนเรียบร้อย');
 
     if (state.gasUrl) {
       await fetch(state.gasUrl, { method: 'POST', body: JSON.stringify(payload) });
-      syncAllData();
+      syncAllData(false);
     }
   }
 
@@ -853,74 +805,71 @@
     const payload = {
       action: 'addAssetToPlan',
       plan: state.selectedPlan,
+      assetType: document.getElementById('newAssetType').value,
       ticker: document.getElementById('newAssetTicker').value.trim().toUpperCase(),
       minInvest: parseFloat(document.getElementById('newAssetMin').value) || 1,
       ruleNote: document.getElementById('newAssetNote').value.trim() || 'เพิ่มใหม่ในแผน'
     };
 
-    state.plans[state.selectedPlan].push({ ticker: payload.ticker, minInvest: payload.minInvest, ruleNote: payload.ruleNote });
+    state.plans[state.selectedPlan].push({ ticker: payload.ticker, assetType: payload.assetType, minInvest: payload.minInvest, ruleNote: payload.ruleNote });
     closeModal('addAssetModal');
-    renderPlanPage();
-    showToast(`เพิ่ม ${payload.ticker} เข้า ${state.selectedPlan} แล้ว`);
+    renderAll();
+    showToast(`เพิ่ม ${payload.ticker} และกำลังดึงราคาจริง...`);
 
     if (state.gasUrl) {
       await fetch(state.gasUrl, { method: 'POST', body: JSON.stringify(payload) });
-      syncAllData();
+      syncAllData(true);
     }
   }
 
   async function submitCreatePlan(e) {
     e.preventDefault();
     const pName = document.getElementById('newPlanName').value.trim();
+    const assetType = document.getElementById('newPlanAssetType').value;
     const ticker = document.getElementById('newPlanTicker').value.trim().toUpperCase();
     const note = document.getElementById('newPlanNote').value.trim() || 'แผนการลงทุนใหม่';
 
-    state.plans[pName] = [{ ticker, minInvest: 1, ruleNote: note }];
+    state.plans[pName] = [{ ticker, assetType, minInvest: 1, ruleNote: note }];
     state.selectedPlan = pName;
     closeModal('newPlanModal');
-    renderPlanPage();
+    renderAll();
     showToast(`สร้าง ${pName} เรียบร้อย`);
 
     if (state.gasUrl) {
       await fetch(state.gasUrl, {
         method: 'POST',
-        body: JSON.stringify({ action: 'createPlan', planName: pName, ticker, minInvest: 1, ruleNote: note })
+        body: JSON.stringify({ action: 'createPlan', planName: pName, assetType, ticker, minInvest: 1, ruleNote: note })
       });
-      syncAllData();
+      syncAllData(true);
     }
   }
 
-  // เรียก AI วิเคราะห์ข่าวจริงและคัดกรองหุ้นน่าซื้อ
   async function runGeminiAnalysis() {
     if (!state.gasUrl || !state.geminiKey) {
       openModal('apiModal');
       showToast('กรุณาใส่ลิงก์ Apps Script และ Gemini API Key ก่อน');
       return;
     }
-
     const btn = document.getElementById('btnRunAI');
-    btn.innerText = 'กำลังดึงข่าวและวิเคราะห์...';
-    btn.disabled = true;
+    btn.innerText = 'กำลังวิเคราะห์...'; btn.disabled = true;
 
     try {
       const url = `${state.gasUrl}?action=getAI&apiKey=${encodeURIComponent(state.geminiKey)}`;
       const res = await fetch(url);
       const data = await res.json();
-
       if (data.status === 'success') {
         state.aiRecs = data.recommendations;
         state.dailyNews = data.dailyNews;
         renderAIRecs();
         renderDailyNews();
-        showToast('AI วิเคราะห์ข่าวตลาดวันนี้เสร็จสมบูรณ์');
+        showToast('วิเคราะห์ข่าวและหุ้นน่าซื้อเสร็จสมบูรณ์');
       } else {
         showToast('AI Error: ' + data.message);
       }
     } catch (e) {
       showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ AI');
     } finally {
-      btn.innerText = 'สแกนและวิเคราะห์ด้วย AI';
-      btn.disabled = false;
+      btn.innerText = 'สแกนและวิเคราะห์ด้วย AI'; btn.disabled = false;
     }
   }
 
@@ -958,16 +907,16 @@
     if (!state.plans[planName]) state.plans[planName] = [];
     const exists = state.plans[planName].some(x => x.ticker === ticker);
     if (!exists) {
-      state.plans[planName].push({ ticker, minInvest, ruleNote: note });
+      state.plans[planName].push({ ticker, assetType: 'FUND', minInvest, ruleNote: note });
       if (state.gasUrl) {
         await fetch(state.gasUrl, {
           method: 'POST',
-          body: JSON.stringify({ action: 'addAssetToPlan', plan: planName, ticker, minInvest, ruleNote: note })
+          body: JSON.stringify({ action: 'addAssetToPlan', plan: planName, assetType: 'FUND', ticker, minInvest, ruleNote: note })
         });
       }
     }
     showToast(`จัด ${ticker} เข้า ${planName} เรียบร้อย`);
-    renderPlanPage();
+    renderAll();
   }
 
   function renderDailyNews() {
